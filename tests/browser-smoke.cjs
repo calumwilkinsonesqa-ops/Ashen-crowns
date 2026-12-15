@@ -7,7 +7,7 @@ const root=path.join(__dirname,'..');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'};
 (async()=>{
  const server=http.createServer((req,res)=>{
-  if(req.method==='POST'&&req.url==='/api/gm'){res.writeHead(503,{'content-type':'application/json'}).end(JSON.stringify({error:'Offline browser smoke test'}));return}
+  if(req.method==='POST'&&req.url==='/api/gm'){res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({offline:true,error:'Offline browser smoke test'}));return}
   const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   if(pathname==='/favicon.ico'){res.writeHead(204).end();return}
   const file=path.resolve(root,'.'+pathname);
