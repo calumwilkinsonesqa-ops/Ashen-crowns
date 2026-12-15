@@ -43,8 +43,23 @@ function month(w){init(w);const alerts=[];const merc=w.player.mercenary;if(merc.
  return {alerts,interrupt:w.gameMaster?.interrupt||null}}
 function advance(w,months,step){init(w);const results=[];for(let i=0;i<Math.max(1,Math.min(48,months));i++){if(w.gameMaster?.interrupt)break;step();const result=month(w);results.push(result);if(result.interrupt)break}return {advanced:results.length,interrupted:!!w.gameMaster?.interrupt,results}}
 function train(w,episodes=500){init(w);const before=w.neuralCouncil.updates;for(let i=0;i<episodes;i++){const domain=domains[i%domains.length],reward=((hash(domain+':'+i)%2001)/1000)-1;feedback(w,domain,reward)}return {episodes,updates:w.neuralCouncil.updates-before,experts:domains.map(d=>({domain:d,visits:w.neuralCouncil.experts[d].visits,reward:+w.neuralCouncil.experts[d].reward.toFixed(3)}))}}
-function render(w){const host=document.getElementById('dynastyContent'),net=document.getElementById('networkContent');if(host){host.innerHTML=(w.realms||[]).map(r=>{const king=w.courts[r.name].king,line=w.dynasty.lines[r.name],heir=heirFor(w,r.name);return '<article class="realm"><h3>'+r.name+' · '+line.house+'</h3><p><b>Ruler:</b> '+king.name+' · age '+Math.floor(king.age)+' · legitimacy '+Math.round(king.legitimacy||0)+'</p><p><b>Ambition:</b> '+king.ambition+'</p><p><b>Heir:</b> '+(heir?heir.name+' (age '+heir.age+') · '+heir.ambition:'No eligible heir')+'</p><p><b>Generation:</b> '+line.generation+' · '+(line.regency||'Stable succession')</p></article>'}).join('')+'<h3>Succession chronicle</h3>'+(w.dynasty.history||[]).slice(0,15).map(x=>'<div class="logline">'+x.year+' · '+x.realm+' — '+x.event+'</div>').join('')+'<h3>Noble loyalties</h3>'+(w.dynasty.nobles||[]).slice(0,30).map(n=>'<div class="logline"><b>'+n.name+'</b> · '+n.realm+' · '+n.province+' · loyalty '+Math.round(n.loyalty)+' · '+n.status+'</div>').join('')}
- if(net){const experts=w.neuralCouncil.experts;net.innerHTML='<div class="stats"><div class="stat"><b>'+w.neuralCouncil.updates+'</b><span>Meta-controller updates</span></div><div class="stat"><b>'+w.neuralCouncil.coordinator.visits+'</b><span>Coordinator decisions</span></div></div>'+domains.map(d=>'<article class="realm"><h3>'+d+'</h3><p>Updates '+experts[d].visits+' · rolling reward '+experts[d].reward.toFixed(3)+'</p></article>').join('')+'<h3>Recent expert routing</h3>'+(w.neuralCouncil.history||[]).slice(0,12).map(x=>'<div class="logline">'+x.year+' · '+x.task+' → '+x.chosen+'</div>').join('')}
+function render(w){
+ const host=document.getElementById('dynastyContent'),net=document.getElementById('networkContent');
+ if(host){
+  const cards=(w.realms||[]).map(r=>{
+   const king=w.courts[r.name].king,line=w.dynasty.lines[r.name],heir=heirFor(w,r.name);
+   return `<article class="realm"><h3>${r.name} · ${line.house}</h3><p><b>Ruler:</b> ${king.name} · age ${Math.floor(king.age)} · legitimacy ${Math.round(king.legitimacy||0)}</p><p><b>Ambition:</b> ${king.ambition}</p><p><b>Heir:</b> ${heir?heir.name+' (age '+heir.age+') · '+heir.ambition:'No eligible heir'}</p><p><b>Generation:</b> ${line.generation} · ${line.regency||'Stable succession'}</p></article>`;
+  }).join('');
+  const history=(w.dynasty.history||[]).slice(0,15).map(x=>`<div class="logline">${x.year} · ${x.realm} — ${x.event}</div>`).join('');
+  const nobles=(w.dynasty.nobles||[]).slice(0,30).map(n=>`<div class="logline"><b>${n.name}</b> · ${n.realm} · ${n.province} · loyalty ${Math.round(n.loyalty)} · ${n.status}</div>`).join('');
+  host.innerHTML=cards+'<h3>Succession chronicle</h3>'+history+'<h3>Noble loyalties</h3>'+nobles;
+ }
+ if(net){
+  const experts=w.neuralCouncil.experts;
+  const cards=domains.map(d=>`<article class="realm"><h3>${d}</h3><p>Updates ${experts[d].visits} · rolling reward ${experts[d].reward.toFixed(3)}</p></article>`).join('');
+  const history=(w.neuralCouncil.history||[]).slice(0,12).map(x=>`<div class="logline">${x.year} · ${x.task} → ${x.chosen}</div>`).join('');
+  net.innerHTML='<div class="stats"><div class="stat"><b>'+w.neuralCouncil.updates+'</b><span>Meta-controller updates</span></div><div class="stat"><b>'+w.neuralCouncil.coordinator.visits+'</b><span>Coordinator decisions</span></div></div>'+cards+'<h3>Recent expert routing</h3>'+history;
+ }
 }
 window.AshenStage6={init,route,feedback,month,advance,train,render,succession,domains,heirFor,mercenaryCommand};
 })();
