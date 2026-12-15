@@ -1,0 +1,9 @@
+{
+  "name": "ashen-crowns",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Ashen Crowns local server and generative Game Master",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
