@@ -27,7 +27,8 @@ const BUILDINGS={
  fort:{name:'Fort',cost:900,materials:{timber:18,stone:24,iron:5},months:4,output:{},effects:{fort:12,prosperity:1}},
  castle:{name:'Castle',cost:2600,materials:{timber:45,stone:85,iron:24},months:8,output:{},effects:{fort:28,prosperity:4}}
 };
-const REALM_PERSONALITIES={Valedorn:'cautious',Karth:'aggressive',Eldwych:'defensive',Merefall:'mercantile','Ashen March':'pragmatic'};\nconst PROVINCE_POPULATIONS={Greyfen:120000,Kingsreach:240000,Riverwatch:185000,Redwater:210000,Dunmarsh:130000,Blackridge:175000,Highpass:90000,Stonehame:135000,Mereport:225000,Ashenford:110000};
+const REALM_PERSONALITIES={Valedorn:'cautious',Karth:'aggressive',Eldwych:'defensive',Merefall:'mercantile','Ashen March':'pragmatic'};
+const PROVINCE_POPULATIONS={Greyfen:120000,Kingsreach:240000,Riverwatch:185000,Redwater:210000,Dunmarsh:130000,Blackridge:175000,Highpass:90000,Stonehame:135000,Mereport:225000,Ashenford:110000};
 const realmFor=(w,n)=>w.realms.find(r=>r.name.toLowerCase()===String(n||'').toLowerCase());
 const provinceFor=(w,n)=>w.provinces.find(p=>p.name.toLowerCase()===String(n||'').toLowerCase());
 const note=(w,s)=>{w.events.unshift({year:w.year,text:s});w.events=w.events.slice(0,100)};
