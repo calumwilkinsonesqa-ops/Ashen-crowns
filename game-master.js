@@ -2,7 +2,7 @@
    This is a small trainable command classifier and state-aware response layer, not an LLM. */
 (()=>{'use strict';
 const LABELS=['status','advance','train','rest','travel','service','talk','gift','courtship','campaign','battle','build','diplomacy','family','help'];
-const INPUTS=48,HIDDEN=24,OUT=LABELS.length,KEY='ashen-gm-neural-v1';
+const INPUTS=48,HIDDEN=24,OUT=LABELS.length,KEY='ashen-gm-neural-v2';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%INPUTS};
 function vector(text){const v=Array(INPUTS).fill(0),words=String(text).toLowerCase().match(/[a-z0-9']+/g)||[];for(const word of words){v[hash(word)]+=1}const n=Math.max(1,Math.sqrt(v.reduce((s,x)=>s+x*x,0)));return v.map(x=>x/n)}
@@ -20,7 +20,7 @@ const examples=[
 ['start a battle','battle'],['show battle report','battle'],['run the battle','battle'],
 ['build a castle','build'],['construct a farm','build'],['open a mine','build'],
 ['negotiate an alliance with elwych','diplomacy'],['send envoys to karth','diplomacy'],['improve relations with merefall','diplomacy'],['make an alliance','diplomacy'],
-['economic report','economy'],['show provincial resources','economy'],['make greyfen the richest settlement','economy'],['develop kingsreach into an industrial capital','economy'],
+['economic report','economy'],['show provincial resources','economy'],['make greyfen the richest settlement','economy'],['i want to make greyfen the richest settlement in the northern kingdoms','economy'],['develop kingsreach into an industrial capital','economy'],['develop riverwatch into an industrial capital','economy'],['economic development plan for greyfen','economy'],['show me an economic report for valedorn','economy'],['how much coal does blackridge produce','economy'],['what resources does redwater have','economy'],['inspect the provincial economy','economy'],['build a coal mine in riverwatch','build'],['build a gold mine in redwater','build'],['build an ironworks in riverwatch','build'],
 ['get married','family'],['have children','family'],['my family and succession','family'],
 ['help','help'],['what can i do','help'],['how do i play','help']
 ];
