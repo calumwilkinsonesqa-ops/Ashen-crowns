@@ -6,7 +6,7 @@ const root=path.join(__dirname,'..');
 const window={};
 const context={window,Math,JSON,Number,Array,Object,String,Set,Map,console};
 vm.createContext(context);
-for(const file of ['campaign-system.js','simulation-systems.js','stage6-systems.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+for(const file of ['campaign-system.js','simulation-systems.js','stage6-systems.js','game-master.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
 const realms=[
  {name:'Valedorn',ruler:'Queen Maerwynn',power:78,wealth:70,stability:65,food:72,army:6200,relation:10,goal:'Secure the river crown'},
  {name:'Karth',ruler:'King Odran',power:86,wealth:44,stability:48,food:55,army:8100,relation:-35,goal:'Expand southward'},
@@ -57,4 +57,5 @@ assert.equal(stepped,0);
 state.gameMaster.interrupt=null;
 const advanced2=api.advance(state,2,()=>{stepped++;state.month=(state.month+1)%4});
 assert.ok(advanced2.advanced>=1&&advanced2.advanced<=2);
+let followUpActions=0;state.gameMaster.interrupt=null;const mockGame={advance(){state.gameMaster.interrupt={type:'war',title:'War declared',description:'A new war begins'};return state.gameMaster.interrupt},act(){followUpActions++},save(){},render(){},log(){}};const sequence=window.GameMaster.executeCommand('advance one month and train combat',{state,game:mockGame,campaign:window.CampaignWorld});assert.equal(followUpActions,0,'compound commands must stop when a major event interrupts the simulation');assert.match(sequence.reply,/paused/i);
 console.log('Stage 6 smoke tests passed: thirty connected provinces, five dynasties, heir succession, noble loyalty records, mercenary contracts and payroll, six specialist neural networks, coordinator reinforcement updates and major-event time pausing.');
