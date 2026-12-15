@@ -45,7 +45,7 @@ function routeTo(world,start,target,realm){
 }
 function strategicTarget(world,army,war){
  const enemy=army.realm===war.a?war.b:war.a,candidates=world.provinces.filter(p=>p.owner===enemy);let best=null,bestScore=-Infinity;
- for(const p of candidates){const path=routeTo(world,army.position,p.id,army.realm);if(!path.length&&army.position!==p.id)continue;const score=80-p.fort*.65+p.prosperity*.12+(p.recruitmentCenter||0)*5-path.length*13+(p.garrison<250?8:0);if(score>bestScore){bestScore=score;best=p}}
+ const resourceValues={gold:11,silver:9,iron:7,coal:7,grain:6,timber:4,wool:3,salt:3,fish:3,stone:2};const reserves=world.economy?.stockpiles?.[army.realm]||{};for(const p of candidates){const path=routeTo(world,army.position,p.id,army.realm);if(!path.length&&army.position!==p.id)continue;const resourceValue=Object.entries(p.deposits||{}).reduce((sum,[resource,quality])=>sum+(resourceValues[resource]||1)*Math.min(2,quality)*(Number(reserves[resource]||0)<25?1.5:1),0);const score=80-p.fort*.65+p.prosperity*.12+(p.recruitmentCenter||0)*5-path.length*13+(p.garrison<250?8:0)+resourceValue*1.8;if(score>bestScore){bestScore=score;best=p}}
  return best;
 }
 function hasSupplyLine(world,army){
