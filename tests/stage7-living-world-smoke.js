@@ -78,6 +78,9 @@ if(adjacent){
  window.AshenStage7.month(state);
  assert.ok(state.wars.some(x=>x.active&&[x.a,x.b].includes('Valedorn')&&[x.a,x.b].includes('Karth')),'AI should be capable of declaring a conditional border war');
  assert.equal(state.gameMaster.interrupt.type,'war','a new AI war should pause the campaign for player response');
+ const newWar=state.wars.find(x=>x.active&&[x.a,x.b].includes('Valedorn')&&[x.a,x.b].includes('Karth'));
+ const mobilised=state.armies.find(a=>a.realm===newWar.a);
+ assert.equal(mobilised.orderType,'attack','the war council should issue a real campaign attack order');
 }
 const rejectedTimeOrder=window.AshenStage7.queueOrder(state,'simulate one month');
 assert.equal(rejectedTimeOrder.ok,false,'monthly time advancement must not recursively queue itself');
