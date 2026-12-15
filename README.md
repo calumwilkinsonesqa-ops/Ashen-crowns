@@ -282,3 +282,23 @@ Run all tests with:
 - `node tests/stage5-politics-geography-smoke.js`
 
 GitHub Actions runs syntax checks and all four smoke-test suites on pushes and pull requests. On pushes to `main`, it also packages the playable game into an `Ashen-Crowns-Stage5` ZIP artifact. The package excludes private `.env` files and includes the game, server setup template, README and tests.
+
+
+## Stage 6 — The Living Realm
+
+The interface now opens on the Game Master and uses a responsive chat-first layout with clearer navigation for the character, world, economy, dynasty, battlefield, chronicle and neural laboratory. The Game Master accepts a month-simulation instruction and advances the actual campaign systems, stopping when a major succession event or a newly declared war requires attention. Reply **"continue"** to acknowledge the event and resume the calendar.
+
+### Expanded world and dynasties
+- The map grows from twenty to thirty connected provinces, adding ten frontier regions with their own terrain, population, settlements, deposits, lords and road links.
+- Every realm has a persistent dynastic house and heirs with age, legitimacy, traits and ambitions.
+- Monarchs age and may die; an eligible heir inherits the throne, the predecessor's ambition and active territorial claims. Succession weakens noble loyalty and can create a regency if no heir remains.
+- Provincial nobles have persistent loyalty and grievance. Prolonged instability, occupation or food shortages can make them disloyal or cause them to defect to a neighbouring realm.
+- The player can form **The Grey Wolves** mercenary company, accept a six-month war contract, receive monthly wages and a completion bonus, and suffer desertions if the company cannot meet payroll.
+
+### Hierarchical neural council
+The new coordinating network routes tasks to six specialist networks: Game Master, battlefield, kingdom, economy, dynasty and logistics. The existing tactical Q-learning policy, local command classifier and kingdom policy learners remain separate specialist systems rather than being replaced by one generic network. The coordinator and the economy, kingdom, dynasty and logistics experts receive reward updates from monthly simulation outcomes; Game Master commands provide additional success/failure feedback. The neural laboratory shows expert update counts and rolling rewards. "Train the neural council" runs a 1,200-episode coordinator/expert training curriculum plus a 250-scenario kingdom policy session.
+
+This is a small hierarchical collection of neural policies with reinforcement-style feedback, not one giant end-to-end neural model. Its learning is limited to the game's compact state features and reward signals; it does not acquire general intelligence or automatically fine-tune the hosted generative model.
+
+### Stage 6 tests
+Run `node tests/stage6-dynasty-neural-smoke.js` alongside the Stage 1, 3, 4 and 5 suites. The Stage 6 tests cover frontier expansion, dynasty creation, heir succession, inherited claims, noble records, mercenary company formation/contracts, expert-network training and major-event time pausing. Automated tests do not replace a full browser playthrough or live API test.
