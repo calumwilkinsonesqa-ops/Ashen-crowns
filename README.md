@@ -94,7 +94,7 @@ This is campaign-level command, not a replacement for the separate tactical batt
 
 The original character, campaign, tactical battle and spatial neural-policy systems are retained. The Stage 1 Game Master adds a local natural-language command interpreter, validated action execution, persistent event memory, world/battle status answers, campaign army orders, character/social interactions and clear explanations when a requested system is not implemented yet. It does not pretend unsupported actions happened.
 
-The language layer is an on-device intent and command system, not a hosted large language model. It works without an API key or external service. Its command model is a small local neural intent classifier trained from labelled examples. It is not a general-purpose generative language model and cannot execute arbitrary instructions; a provider-backed generative model can be connected later without giving it direct write access to game state. All proposed actions must pass through the same deterministic validators.
+The offline language layer remains an on-device intent model. Stage 2 adds an optional server-backed generative Game Master using the OpenAI Responses API. The generative model interprets broad instructions, plans supported actions, creates emergent chronicle events and can use web search for explicit real-world research. The local model remains as an automatic fallback.
 
 Family progression, marriage, children, construction/economy expansion, full diplomacy and expanded geography remain scheduled for their roadmap stages. Stage 1 exposes guidance and safe social interactions without falsely claiming those later systems are already complete.
 
@@ -102,7 +102,7 @@ Family progression, marriage, children, construction/economy expansion, full dip
 
 Open `index.html` in a modern browser. Saves and learned command weights use browser localStorage; the pretrained tactical baseline is checked into `trained-policy.js`. No build step is required. The test harness in `tests/stage1-smoke.js` checks command interpretation and action validation with a mocked character/UI layer and the real campaign/neural engines; it is not a substitute for a full browser playthrough.
 
-The local command model has 1,526 parameters and is trained for 300 epochs over 45 labelled example phrases on first initialisation. The trained tactical baseline in `trained-policy.js` completed 5,000 simulated training battles and 160,000 gradient updates; it won 67% of 200 held-out simulations against fresh random-initialised baselines across four terrain types. These results apply only to the simplified game simulator.
+The offline command model has 1,526 parameters and is trained for 300 epochs over 45 labelled example phrases on first initialisation. The trained tactical baseline in `trained-policy.js` completed 5,000 simulated training battles and 160,000 gradient updates; it won 67% of 200 held-out simulations against fresh random-initialised baselines across four terrain types. These results apply only to the simplified game simulator.
 
 
 ## Tactical-network correction
@@ -111,3 +111,22 @@ A gradient-indexing defect in the original back-propagation code could propagate
 
 
 Stage 1 smoke test command: `node tests/stage1-smoke.js`.
+
+
+## Stage 2 — Generative Game Master and emergent events
+
+The Game Master can now optionally use a hosted generative model through a local Node.js server. The server calls the OpenAI Responses API, keeps the API key on the server (never in browser JavaScript), sends a compact save snapshot and recent Game Master memory, and requests a structured plan containing narrative, executable action proposals and emergent events. Explicit real-world research requests enable the Responses API web_search tool and return source links.
+
+The generative model can invent chronicle events and propose small, bounded effects to player gold, renown, named-character trust, and realm wealth, food, stability or relations. These outcomes are checked against the actual save and recorded in the chronicle. This lets the Game Master create new complications and opportunities rather than only repeating fixed responses. Actions still pass through the existing game systems; unsupported construction, full diplomacy, marriage and children are not falsely claimed to have been implemented.
+
+### Enable online generative mode
+
+1. Install Node.js 18.17 or newer.
+2. In the repository folder, copy `.env.example` to `.env`.
+3. Add your own API key to `OPENAI_API_KEY` and optionally choose `OPENAI_MODEL`.
+4. Run `npm start` (or `node server.js`).
+5. Open `http://localhost:4173`.
+
+The API key is server-side and `.env` is ignored by Git. An API key and API usage billing are separate from a ChatGPT subscription. Do not publish your key or commit the `.env` file. If the server or provider is unavailable, the game falls back to its local Game Master. The static `index.html` opened directly from disk cannot use online mode; launch the local server instead.
+
+This is generative inference, not training a new foundation model from scratch. The local tactical reinforcement-learning network is separate from the language model. Online model output is treated as a proposal: the game applies only the explicitly supported bounded effects and valid game actions.
