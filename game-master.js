@@ -66,7 +66,7 @@ function applyGeneratedOutcome(outcome,env){
  const title=String(outcome.title||'An unexpected development').slice(0,100),description=String(outcome.description||'').slice(0,700),applied=[];
  for(const effect of Array.isArray(outcome.effects)?outcome.effects.slice(0,5):[]){
   const amount=Number(effect.amount);if(!Number.isInteger(amount)&&effect.type!=='harvest')continue;
-  if(effect.type==='harvest'&&typeof window.SimulationSystems!=='undefined'&&Number(effect.severity)>=.1&&Number(effect.severity)<=1){const shock=window.SimulationSystems.triggerShock(s,String(effect.event||'drought'),Number(effect.severity),Number(effect.duration)||3,effect.province||null);if(shock.ok)applied.push(shock.reply)}
+  if(effect.type==='harvest'&&typeof window.SimulationSystems!=='undefined'&&Number(effect.severity)>=.1&&Number(effect.severity)<=1){const shock=window.SimulationSystems.triggerShock(s,String(effect.event||'drought'),Number(effect.severity),Number(effect.duration)||3,effect.province||null,effect.resource||null);if(shock.ok)applied.push(shock.reply)}
   else if(effect.type==='gold'&&amount>=-20&&amount<=20){s.player.gold=clamp((s.player.gold||0)+amount,0,999999);applied.push((amount>=0?'+':'')+amount+' gold')}
   else if(effect.type==='renown'&&amount>=-5&&amount<=5){s.player.renown=clamp((s.player.renown||0)+amount,0,999999);applied.push((amount>=0?'+':'')+amount+' renown')}
   else if(effect.type==='trust'&&amount>=-5&&amount<=5){const person=(s.people||[]).find(p=>p.name===effect.person);if(person){person.trust=clamp((person.trust||0)+amount,-100,100);applied.push((amount>=0?'+':'')+amount+' trust with '+person.name)}}
