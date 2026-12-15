@@ -196,7 +196,7 @@ At regular campaign intervals each council chooses between:
 5. War declarations when strategic and military conditions permit.
 6. Preserving reserves and internal stability.
 
-Kingdoms have different starting personalities (cautious, aggressive, defensive, mercantile and pragmatic). Each network receives a small online reward update after its chosen action. This is a compact independent policy learner, not a large-scale trained strategic model; its learning and competence are limited to the game's own simplified simulation.
+Kingdoms have different starting personalities (cautious, aggressive, defensive, mercantile and pragmatic). Their bilateral relations are tracked separately, and the campaign objective scorer values resource-rich enemy provinces more highly when the attacking kingdom has a shortage of those resources. Each network receives a small incremental reward-based weight update after its chosen action. This is a compact independent policy learner, not a large-scale trained strategic model; its learning and competence are limited to the game's own simplified simulation.
 
 ### Player-directed economic plans
 Tell the Game Master a strategic objective, for example:
