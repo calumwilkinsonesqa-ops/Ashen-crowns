@@ -16,7 +16,7 @@ assert.equal(Object.keys(state.dynasty.lines).length,5,'every realm should have 
 assert.ok(state.dynasty.lines.Valedorn.heirs.length>=1,'monarch should have heirs');
 assert.ok(state.dynasty.nobles.length>=2,'provincial lords should be tracked');
 assert.equal(api.heirFor(state,'Valedorn').name,'Prince Edric');
-const old=state.courts.Valedorn.king.name;
+state.player.gold=200;\nconst formed=api.mercenaryCommand(state,'form a mercenary company');\nassert.equal(formed.ok,true);\nconst contract=api.mercenaryCommand(state,'accept a mercenary contract');\nassert.equal(contract.ok,true,'a mercenary should be able to sign for a realm at war');\nassert.equal(state.player.mercenary.contract.monthsRemaining,6);\nconst old=state.courts.Valedorn.king.name;
 const result=api.succession(state,'Valedorn');
 assert.equal(result.ok,true);
 assert.notEqual(state.courts.Valedorn.king.name,old,'heir should inherit the throne');
