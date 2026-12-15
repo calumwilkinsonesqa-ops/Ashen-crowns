@@ -1,7 +1,7 @@
 /* Ashen Crowns Stage 1: local neural intent model + validated Game Master actions.
    This is a small trainable command classifier and state-aware response layer, not an LLM. */
 (()=>{'use strict';
-const LABELS=['status','advance','train','rest','travel','service','talk','gift','courtship','campaign','battle','build','diplomacy','family','help'];
+const LABELS=['status','advance','train','rest','travel','service','talk','gift','courtship','campaign','battle','build','diplomacy','economy','family','help'];
 const INPUTS=48,HIDDEN=24,OUT=LABELS.length,KEY='ashen-gm-neural-v2';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%INPUTS};
