@@ -18,8 +18,8 @@ This is a compact reinforcement-learning prototype, not a pretrained foundation 
 
 ## Next engineering milestones
 1. Generate a larger geographic world with coastlines, rivers, mountains and selectable provinces.
-2. Add the full resource economy, construction, production chains, taxation and trade.
-3. Add treaties, diplomacy, court politics, espionage and AI-led negotiations.
+2. Expand construction, resource production, taxation, trade and labour.
+3. Expand treaties, diplomacy, court politics, espionage and AI-led negotiations.
 4. Add courtship, marriage, children, education, inheritance and succession.
 5. Expand independent characters, quests, dynasties and long-term historical simulation.
 
@@ -130,3 +130,27 @@ The generative model can invent chronicle events and propose small, bounded effe
 The API key is server-side and `.env` is ignored by Git. An API key and API usage billing are separate from a ChatGPT subscription. Do not publish your key or commit the `.env` file. If the server or provider is unavailable, the game falls back to its local Game Master. The static `index.html` opened directly from disk cannot use online mode; launch the local server instead.
 
 This is generative inference, not training a new foundation model from scratch. The local tactical reinforcement-learning network is separate from the language model. Online model output is treated as a proposal: the game applies only the explicitly supported bounded effects and valid game actions.
+
+
+## Stage 3 — Game Master connected to live simulation systems
+
+The Game Master now calls the same persistent construction and diplomacy rules used by the campaign save. It does not apply free-form model-generated building or treaty effects.
+
+### Construction and economy
+- Available projects: farms, markets, mines, sawmills, forts and castles.
+- Every project has a treasury cost, material requirements and a construction duration. The game checks the province, ruling realm, available treasury and stockpiles before accepting it.
+- Construction is saved on the province and advances monthly. Completion creates a persistent building and applies its effects.
+- Farms improve food production; markets improve prosperity; mines and sawmills add iron and timber to realm stockpiles; forts and castles increase provincial fortification.
+- Foreign-province construction is rejected without authority. A rejected order does not spend resources.
+
+### Diplomacy
+- The Game Master can negotiate alliances with named realms or send envoys to improve relations.
+- The negotiation evaluates actual realm relations, stability, wealth and power. An active war between the parties blocks an immediate alliance and creates a recorded counteroffer.
+- Accepted alliances are stored as persistent treaties with mutual-defence and preferential-trade terms. Rejections and counteroffers are recorded in diplomatic history and the chronicle.
+- Envoys consume player gold and improve the target realm's relation score.
+
+The first economy layer uses a compact realm stockpile and a simple prosperity/production model. It is not yet a complete labour market, supply-chain, taxation or trade simulation. Alliance treaties are stored and influence the diplomatic record, but automatic treaty enforcement, joint wars and detailed trade flows are future expansions.
+
+### Stage 3 tests
+
+Run `node tests/stage3-simulation-smoke.js` and `node tests/stage1-smoke.js`. These cover project validation and completion, monthly production, diplomatic counteroffers and acceptance, treaty persistence, and natural-language Game Master integration. They are automated logic tests, not a full browser end-to-end test.
