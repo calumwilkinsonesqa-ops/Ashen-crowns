@@ -17,11 +17,11 @@ Open `index.html` in a modern desktop or mobile browser. No build step or extern
 This is a compact reinforcement-learning prototype, not a pretrained foundation model. The checked-in baseline has been trained and evaluated within the simplified simulator, but that does not guarantee expert tactics or strong play against humans. The current battle model is an abstract tactical skirmish rather than a full animated formation-level battlefield. The world simulation is a playable first slice, not yet hundreds of provinces or a fully persistent multiplayer server.
 
 ## Next engineering milestones
-1. Generate a larger geographic world with coastlines, rivers, mountains and selectable provinces.
-2. Expand provincial geography, realistic resource deposits, supply chains and trade networks.
-3. Expand treaty enforcement, joint wars, court politics and more sophisticated kingdom learning.
-4. Add courtship, marriage, children, education, inheritance and succession.
-5. Expand independent characters, quests, dynasties and long-term historical simulation.
+1. Expand the twenty-province map into a much larger world with coastlines, mountain ranges and regional geography.
+2. Add deeper provincial government, population migration, settlement growth and economic supply chains.
+3. Add succession, changing monarchs, dynastic rivalries, marriages and inheritance.
+4. Expand treaty enforcement, joint wars, naval transport and more advanced strategic learning.
+5. Add independent characters, quests and a long-term historical chronicle.
 
 
 ## Unit-level battlefield AI (latest)
@@ -48,17 +48,17 @@ Latest corrected training run: 5,000 simulated battles against varied fresh base
 
 ## Living campaign integration (new)
 
-- Ten provincial territories have persistent ownership, fortifications, prosperity and devastation.
+- Twenty provincial territories have persistent ownership, fortifications, prosperity and devastation.
 - Each realm fields a persistent army made from six unit categories; unit headcounts, experience and morale are retained between engagements.
 - Named generals have command ratings, personalities, traits, loyalty and experience. Their abilities influence campaign army power and battlefield unit quality/morale.
 - Army wages, food consumption, treasury, supply and readiness are updated each campaign month. Shortages cause morale loss, sickness/desertion; healthy, funded armies recruit replacements.
 - Valedorn and Karth begin in an active war. Every two campaign months the AI evaluates both armies, resolves a campaign engagement, records casualties and prisoners, grants veteran experience, and can transfer provincial ownership without player involvement.
 - A player-started battlefield uses the current campaign armies and generals; when it ends, surviving field units, casualties, prisoners, veterans, supply, readiness, general experience, war score and province ownership are written back into the campaign.
 
-The autonomous war layer currently resolves a strategic engagement using army power rather than launching a full visible tactical battle for every AI war. Provincial control is represented by ten named provinces on the existing abstract map. Siege/pathfinding, detailed recruitment queues, diplomatic peace negotiations and individual prisoner characters remain future work. The training skirmish is now a campaign engagement, not a disposable sandbox battle.
+The autonomous war layer currently resolves a strategic engagement using army power rather than launching a full visible tactical battle for every AI war. Provincial control is represented by twenty named provinces on the existing strategic map. Siege/pathfinding, detailed recruitment queues, diplomatic peace negotiations and individual prisoner characters remain future work. The training skirmish is now a campaign engagement, not a disposable sandbox battle.
 
 
-Campaign-map note: the ten provinces are now drawn as individually labelled map markers coloured by their current owner. A player battle is opened between the active war's actual realm armies and named generals, and the winner's captured prisoners are credited to the victorious field army.
+Campaign-map note: the twenty provinces are now drawn as individually labelled map markers coloured by their current owner. A player battle is opened between the active war's actual realm armies and named generals, and the winner's captured prisoners are credited to the victorious field army.
 
 
 ## Campaign geography and military operations (new)
@@ -71,7 +71,7 @@ Campaign-map note: the ten provinces are now drawn as individually labelled map 
 - Recruitment centres replenish local garrisons and allow field armies in friendly provinces to recruit from manpower, treasury and food reserves. Roads improve supply recovery; forts and terrain influence siege operations.
 - Existing version-1 campaign saves are migrated in place to the new geography fields; existing army headcounts, province ownership, generals and war records are preserved.
 
-This is a first operational layer on a ten-province abstract geography, not yet a large realistic map. The route planner uses a small graph rather than full terrain pathfinding, sieges use a simplified progress/garrison model, and autonomous field engagements remain strategic rather than full visible tactical battles. Manual player-issued march orders, multi-army coordination, naval transport, and detailed siege engines remain future work.
+This is a first operational layer on a twenty-province strategic geography, not yet a large realistic map. The route planner uses a small graph rather than full terrain pathfinding, sieges use a simplified progress/garrison model, and autonomous field engagements remain strategic rather than full visible tactical battles. Manual player-issued march orders, multi-army coordination, naval transport, and detailed siege engines remain future work.
 
 
 ## Player-directed campaign command
@@ -181,12 +181,12 @@ The deterministic economy engine calculates:
 - National stockpiles, population food consumption, commodity prices, treasury tax income and market access.
 - Labour demand, jobs, employment and unemployment based on provincial buildings.
 - Food shortages and population loss when available food is insufficient. The engine records actual deaths; the generative narrator cannot choose a casualty number.
-- Physical inter-kingdom trade when diplomatic relations or treaties permit it. Goods move between stockpiles and the importer pays the exporter.
+- Inter-kingdom trade follows a connected road-and-river route when diplomatic relations or treaties permit it. Goods move between national stockpiles and the importer pays the exporter.
 
 Available specialist construction includes farms, granaries, markets, coal/iron/gold/silver mines, quarries, sawmills, ports, universities, smelters, workshops, textile mills, forts and castles. Construction requires the relevant local deposit where applicable, treasury and materials, and progresses monthly.
 
 ### Kingdom neural councils
-Each of the five kingdoms receives its own persistent feed-forward neural policy network (14 state inputs, 8 hidden neurons and 6 action outputs), personality, strategic goal, research levels and decision history. The network observes treasury, food, stability, prosperity, stockpiles, hostile neighbours, army strength, territorial holdings, timber/stone and precious-metal reserves, unemployment, research progress and whether it has an active development plan.
+Each of the five kingdoms receives its own persistent feed-forward neural policy network (14 state inputs, 8 hidden neurons and 6 action outputs), court, monarch ambition, strategic objectives, research levels and decision history. The network observes treasury, food, stability, prosperity, stockpiles, hostile neighbours, army strength, territorial holdings, timber/stone and precious-metal reserves, unemployment, research progress and whether it has an active development plan.
 
 At regular campaign intervals each council chooses between:
 1. Economic construction and investment.
@@ -196,7 +196,7 @@ At regular campaign intervals each council chooses between:
 5. War declarations when strategic and military conditions permit.
 6. Preserving reserves and internal stability.
 
-Kingdoms have different starting personalities (cautious, aggressive, defensive, mercantile and pragmatic). Their bilateral relations are tracked separately, and the campaign objective scorer values resource-rich enemy provinces more highly when the attacking kingdom has a shortage of those resources. Each network receives a small incremental reward-based weight update after its chosen action. This is a compact independent policy learner, not a large-scale trained strategic model; its learning and competence are limited to the game's own simplified simulation.
+Kingdom policy is no longer assigned a permanent national aggression label. Each ruler has an individual personality and ambition, and each court has a chancellor, war marshal, steward and diplomat whose traits and influence affect decisions. Their bilateral relations are tracked separately, and the campaign objective scorer values resource-rich enemy provinces more highly when the attacking kingdom has a shortage of those resources. Each network receives incremental reward-based weight updates after its chosen action. This is a compact independent policy learner, not a large-scale trained strategic model; its learning and competence are limited to the game's own simplified simulation.
 
 ### Player-directed economic plans
 Tell the Game Master a strategic objective, for example:
@@ -218,3 +218,67 @@ Run:
 - `node tests/stage4-economy-smoke.js`
 
 Stage 4 tests cover distinct deposits, independent kingdom networks, economic plans, actual building investment, production, prices, trade, steel processing and simulated famine mortality. These are automated logic tests; a full browser playthrough and live generative API call still need separate verification.
+
+
+## Stage 5 — Feudal realms, royal courts, territorial claims and logistics
+
+### Twenty provinces and five balanced kingdoms
+The strategic map now contains twenty provinces, with four provinces in each realm. Existing ten-province saves are migrated automatically without deleting their existing provinces, ownership, armies or generals.
+
+Each province now has:
+- A duchy, county, march or other feudal jurisdiction.
+- A named local lord and cultural identity.
+- A distinct economic specialisation and resource deposits.
+- A population split between a principal settlement and surrounding villages.
+- Fertility, terrain, workforce, market access, buildings and construction.
+- Road and river connections to neighbouring provinces.
+
+The expanded regional specialisations include:
+- **Valedorn:** fertile Kingsreach, grain-and-wool Northmere, timber-rich Greyfen and industrial river province Riverwatch.
+- **Karth:** gold-and-silver Redwater, agricultural Dunmarsh, coal-and-iron Blackridge and industrial Ironvale.
+- **Eldwych:** mountain strongholds Highpass and Frostholm, plus the mining provinces Stonehame and Deepdelve.
+- **Merefall:** trading port Mereport, salt-and-fish Saltmere, fertile Greenhaven and timber-rich Westreach.
+- **Ashen March:** frontier Ashenford, salt-and-gold Eastwatch, mining Cinderwatch and agricultural Thornfield.
+
+### Royal courts and war councils
+Kingdom behaviour is now driven by the current ruler and court rather than a permanent national aggression setting. Each kingdom has:
+- A monarch with a personality, ambition, legitimacy and age.
+- A chancellor, war marshal, steward and diplomat, each with distinct traits and influence.
+- A strategic neural policy network that considers the realm's economy, military strength, diplomatic relationships, research, territorial claims and development plans.
+- A persistent decision history and independent policy weights.
+
+War decisions are checked against readiness, treasury, food, stability, border access, diplomatic relations, territorial justification and the war council's support. A forceful monarch may still be restrained by a cautious marshal or a depleted treasury.
+
+### Historic claims and revanchism
+When a province changes hands through conquest, the simulation records its former ruler, period of possession, strategic value and reason for the claim. The former kingdom receives a persistent territorial claim and a recovery objective. The conquest also damages bilateral relations and can displace a small share of the population into friendly neighbouring provinces.
+
+Claims accumulate grievance while unresolved. They influence neural decision inputs, royal war-council support and the campaign target scorer. A resource-rich province such as Blackridge can therefore become both an industrial loss and a long-term political objective. If it is recovered, the claim is resolved.
+
+### Geographic roads, rivers, trade and army supply
+The map now draws shaded provincial territories, current ownership, settlement-size markers, roads, rivers, army routes and selectable province details. Road and river links form a geographic network:
+- Army routes use terrain-aware path costs, with roads and navigable rivers reducing movement costs.
+- Inter-kingdom trade requires a connected route and records the provinces used and transport type.
+- Field armies consume national grain reserves when they have a connected supply line; roads and river access improve supply recovery.
+- Capturing a resource-producing province changes which kingdom receives its future output. An industrial realm that loses coal or iron can experience shortages, higher prices and reduced processing output.
+
+This is still a strategic map made from province territories and connected routes, not a fully realistic hand-drawn continental map with detailed coastlines, rivers at sub-province resolution or hundreds of tiles.
+
+### Population and settlement growth
+Provincial populations now change monthly in response to fertility, prosperity, food availability and market access. Population is distributed between the principal settlement and villages, so settlement sizes change as the province grows or suffers famine, displacement and war. Conquest records occupation, local unrest and limited refugee movement.
+
+### AI training and evaluation
+The AI laboratory now offers three separate training activities:
+1. **Kingdom policy curriculum:** 1,000 generated strategic scenarios for each of the five kingdoms (5,000 scenarios total). The live persistent kingdom networks receive supervised scenario updates with a held-out evaluation. The current synthetic curriculum improved average held-out action accuracy from about 27.5% to 64.9% in the local benchmark run.
+2. **Game Master command curriculum:** 1,000 generated natural-language command prompts, split into 800 training examples, 100 reward/penalty examples and 100 untouched evaluation prompts. The local intent classifier receives positive updates for correct classifications and stronger corrective updates for mistakes. Its last isolated benchmark scored 100% on the 100 held-out synthetic prompts.
+3. **Battlefield policy:** the existing tactical reinforcement-learning trainer continues to run 2,000 unit-level self-play battles per training session, with replay, evaluation and elite policy retention.
+
+These scores are limited to the generated benchmark scenarios. They do not demonstrate human-level strategy or general language understanding. The remote generative model's underlying weights cannot be trained from this browser or by sending prompts to the API; the game instead supplies it with a richer world snapshot and stricter simulation tools. Live API response quality has not been benchmarked without a configured API key.
+
+### Stage 5 tests and downloadable build
+Run all tests with:
+- `node tests/stage1-smoke.js`
+- `node tests/stage3-simulation-smoke.js`
+- `node tests/stage4-economy-smoke.js`
+- `node tests/stage5-politics-geography-smoke.js`
+
+GitHub Actions runs syntax checks and all four smoke-test suites on pushes and pull requests. On pushes to `main`, it also packages the playable game into an `Ashen-Crowns-Stage5` ZIP artifact. The package excludes private `.env` files and includes the game, server setup template, README and tests.
