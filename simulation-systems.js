@@ -45,6 +45,7 @@ function finishProject(w,p,project){
 }
 function month(w){
  init(w);
+ for(const treaty of w.diplomacy.treaties.filter(t=>t.active&&t.type==='alliance')){const a=realmFor(w,treaty.a),b=realmFor(w,treaty.b);if(a&&b){a.relation=clamp((a.relation||0)+.4,-100,100);b.relation=clamp((b.relation||0)+.4,-100,100);a.wealth=clamp((a.wealth||0)+.12,0,100);b.wealth=clamp((b.wealth||0)+.12,0,100);}}
  for(const p of w.provinces){
   const realm=realmFor(w,p.owner),stock=realm&&w.economy.stockpiles[realm.name];
   for(const b of p.buildings){const spec=BUILDINGS[b.type];if(!spec||!realm)continue;if(b.type==='farm')p.food=clamp((p.food||0)+1.4,0,100);if(b.type==='market')p.prosperity=clamp((p.prosperity||0)+.35,0,100);if(b.type==='mine'&&stock)stock.iron=clamp(stock.iron+1.2,0,9999);if(b.type==='sawmill'&&stock)stock.timber=clamp(stock.timber+2,0,9999);}
