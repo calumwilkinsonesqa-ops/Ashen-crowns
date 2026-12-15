@@ -44,7 +44,7 @@ function month(w){init(w);const alerts=[];const merc=w.player.mercenary;if(merc.
 function advance(w,months,step){init(w);const results=[];for(let i=0;i<Math.max(1,Math.min(48,months));i++){if(w.gameMaster?.interrupt)break;step();const result=month(w);results.push(result);if(result.interrupt)break}return {advanced:results.length,interrupted:!!w.gameMaster?.interrupt,results}}
 function train(w,episodes=500){init(w);const before=w.neuralCouncil.updates;for(let i=0;i<episodes;i++){const domain=domains[i%domains.length],reward=((hash(domain+':'+i)%2001)/1000)-1;feedback(w,domain,reward)}return {episodes,updates:w.neuralCouncil.updates-before,experts:domains.map(d=>({domain:d,visits:w.neuralCouncil.experts[d].visits,reward:+w.neuralCouncil.experts[d].reward.toFixed(3)}))}}
 function render(w){
- const host=document.getElementById('dynastyContent'),net=document.getElementById('networkContent'),mercHost=document.getElementById('mercenaryStatus');
+ const host=document.getElementById('dynastyContent'),net=document.getElementById('networkContent');
  const summary=document.getElementById('mercenarySummary'),m=w.player.mercenary;if(summary)summary.textContent=(m.company||'No company formed')+' · '+m.size+' fighters · reputation '+m.reputation+' · completed contracts '+m.contractsCompleted+'. '+(m.contract?'Under contract to '+m.contract.employer+' against '+m.contract.enemy+' · '+m.contract.monthsRemaining+' months left · payroll '+m.contract.monthlyWage+' gold/month.':'No active contract.')
  if(host){
   const cards=(w.realms||[]).map(r=>{
