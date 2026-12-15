@@ -57,6 +57,7 @@ jobs:
               files.extend(Path('.').glob(pattern))
           files.extend(Path(x) for x in ('README.md', '.env.example', 'package.json', '.gitignore') if Path(x).exists())
           files.extend(Path('tests').glob('*.js'))
+          files.extend(Path('tests').glob('*.cjs'))
           with ZipFile('Ashen-Crowns-Stage7.zip', 'w', ZIP_DEFLATED) as archive:
               for file in sorted(set(files)):
                   archive.write(file, file.as_posix())
