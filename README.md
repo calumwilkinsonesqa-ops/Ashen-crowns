@@ -42,7 +42,7 @@ This is a compact reinforcement-learning prototype, not a pretrained foundation 
 - Reinforcement-learning rewards now include movement progress, damage, cohesion and nearby support, so the network learns manoeuvre decisions before units reach attack range.
 - The live battlefield and self-play training use the same spatial phase-resolution engine. Manual player orders and target assignments are respected by the unit simulator.
 
-Latest test run: 2,000 simulated battles, 286,242 experience transitions, 64,000 network updates, candidate evaluation of 57% against the current baseline, and one elite policy retained. This is a stochastic result from the simplified simulation, not a guarantee of general tactical skill. The evaluation opponent and reward model still need stronger held-out testing.
+Latest corrected training run: 5,000 simulated battles against varied fresh baseline opponents, 160,000 gradient updates, and a held-out evaluation over 200 battles across plains, hills, forest and river terrain. The candidate won 67% of those held-out simulations (rates by evaluation block: 72%, 96%, 62%, 38%). This is evidence of improvement within the simplified simulator only, not proof of expert or general tactical competence.
 
 
 ## Living campaign integration (new)
@@ -100,3 +100,8 @@ Family progression, marriage, children, construction/economy expansion, full dip
 ## Run and test
 
 Open `index.html` in a modern browser. Saves and tactical weights use browser localStorage. No build step is required. The test harness in `tests/stage1-smoke.js` checks command interpretation and action validation in a mocked game environment; it is not a substitute for a full browser playthrough.
+
+
+## Tactical-network correction
+
+A gradient-indexing defect in the original back-propagation code could propagate undefined gradients into part of the hidden layer. The update now uses the selected output neuron's full hidden-weight row, validates every saved weight for shape and finite values, and uses versioned local storage. The repository includes a finite trained baseline in `trained-policy.js`, loaded before the learner initialises. Older invalid local weights are ignored.
