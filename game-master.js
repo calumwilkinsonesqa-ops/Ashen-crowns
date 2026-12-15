@@ -40,7 +40,7 @@ const PROMPT_FAMILIES={
  build:['build a coal mine in Blackridge','construct a farm in Greyfen','build a castle in Kingsreach','open an iron mine in Riverwatch','construct a market in Mereport'],
  diplomacy:['negotiate an alliance with Eldwych','send envoys to Karth','improve relations with Merefall','ask for a peace treaty','negotiate with the king'],
  economy:['show the economy of Valedorn','make Greyfen the richest settlement','develop Riverwatch into an industrial capital','inspect provincial resources','show me the trade and population report'],
- family:['how do i get married','start a family','ask about children and succession','find out about my family','can i have an heir'],
+ family:['how do i get married','start a family','ask about children and succession','find out about my family','can i have an heir','court Sister Elowen','marry Sister Elowen','try for a child','name Edwin Vale as my heir','support Prince Edric as heir'],
  help:['help me understand the game','what commands can i use','explain how to play','show available actions','what can the Game Master do']
 };
 function reinforcePrompt(model,phrase,label,reward){const x=vector(phrase),f=forward(model,x),target=LABELS.indexOf(label),lr=reward>0?.006:.025,err=f.p.map((p,i)=>p-(i===target?1:0)),hiddenGrad=Array(HIDDEN).fill(0);for(let o=0;o<OUT;o++)for(let h=0;h<HIDDEN;h++){hiddenGrad[h]+=err[o]*model.w2[o][h];model.w2[o][h]-=lr*err[o]*f.h[h]}for(let h=0;h<HIDDEN;h++){const g=hiddenGrad[h]*(1-f.h[h]*f.h[h]);for(let i=0;i<INPUTS;i++)model.w1[h][i]-=lr*g*x[i];model.b1[h]-=lr*g}for(let o=0;o<OUT;o++)model.b2[o]-=lr*err[o]}
