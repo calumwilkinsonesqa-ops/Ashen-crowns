@@ -59,7 +59,7 @@ const env={state,game:{save(){},render(){},log(){}},campaign:window.CampaignWorl
 const court=window.GameMaster.executeCommand('Royal court report for Karth',env);
 assert.match(court.reply,/King Odran/);
 const province=window.GameMaster.executeCommand('Tell me about Blackridge',env);
-assert.match(province.reply,/coal, iron/);
+assert.match(province.reply,/coal 1\.5, iron/);
 state.player.realm='Karth';
 const recover=window.GameMaster.executeCommand('We must recover Blackridge',env);
 assert.match(recover.reply,/Strategic objective recorded/);
