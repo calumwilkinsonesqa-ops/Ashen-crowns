@@ -38,6 +38,7 @@ assert.ok(state.provinces.find(p=>p.name==='Kingsreach').fertility>state.provinc
 assert.equal(state.kingdomAI.Valedorn.brain.w1.length,8);
 assert.notDeepEqual(state.kingdomAI.Valedorn.brain.w1,state.kingdomAI.Karth.brain.w1,'each kingdom must have its own neural network');
 const env={state,game:{save(){},render(){},log(){}},campaign:{}};
+assert.equal(window.GameMaster.classify('I want to make Greyfen the richest settlement in the northern kingdoms').intent,'economy');
 const plan=window.GameMaster.executeCommand('I want to make Greyfen the richest settlement in the northern kingdoms',env);
 assert.equal(plan.ok,true);
 assert.equal(state.kingdomAI.Valedorn.plan.province,'Greyfen');
