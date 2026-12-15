@@ -66,6 +66,10 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
   assert.ok(mobile.chat>0,'chat feed should remain visible on mobile');
   await page.locator('nav [data-tab="economy"]').click();
   assert.ok(await page.locator('#trainEconomy').isVisible());
+  await page.locator('#trainEconomy').click();
+  await page.waitForFunction(()=>AshenGame.getState().aiEconomy.training.episodes===1000,{timeout:10000});
+  await page.locator('nav [data-tab="brain"]').click();
+  assert.equal(await page.locator('#realmEconomyNetworks .realm').count(),5,'each kingdom should expose its own economic neural network');
   await page.locator('nav [data-tab="dynasty"]').click();
   assert.ok(await page.locator('#playerHousehold').count());
   assert.deepEqual(errors,[],'browser console and page should be free of errors');
