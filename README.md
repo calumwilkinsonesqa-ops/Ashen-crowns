@@ -1,6 +1,6 @@
 # Ashen Crowns — character-led world simulation
 
-A new standalone game in `character-game/`, separate from the original Age of Kingdoms campaign.
+A standalone game at the repository root, separate from the original Age of Kingdoms campaign.
 
 ## Play
 Open `index.html` in a modern desktop or mobile browser. No build step or external service is required. Progress and learned weights are stored locally in browser localStorage.
@@ -11,16 +11,17 @@ Open `index.html` in a modern desktop or mobile browser. No build step or extern
 - A persistent world clock; kingdom economies, recruitment, instability and diplomatic pressure evolve as time advances.
 - Character actions including training, study, work, scouting, travel, service and rest.
 - A tactical skirmish with unit strength, morale, cohesion, battlefield phases and an AI-selected command each minute.
-- A genuine neural-network tactical policy: fully connected 18-24-8 network, tanh hidden layer, Q-value output, epsilon-greedy action selection, temporal-difference targets, replay memory and gradient back-propagation. The network trains through simulated self-play episodes and persists its learned weights locally.
+- A genuine neural-network tactical policy: fully connected 22-32-9 network, tanh hidden layer, Q-value output, epsilon-greedy action selection, temporal-difference targets, replay memory and gradient back-propagation. The network trains through simulated self-play episodes and persists its learned weights locally.
 
 ## Neural network caveats
 This is a compact reinforcement-learning prototype, not a pretrained foundation model. Training is local and stochastic; 100 episodes demonstrate real weight updates but do not guarantee expert tactics. The current battle model is an abstract tactical skirmish rather than a full animated formation-level battlefield. The world simulation is a playable first slice, not yet hundreds of provinces or a fully persistent multiplayer server.
 
 ## Next engineering milestones
-1. Add unit formations and spatial movement to battles, then train per-unit policies against varied opponents.
-2. Add character-driven dialogue, quests, families, succession and faction membership.
-3. Expand the world to a geographic province map and make diplomacy, logistics, sieges and territorial control interact.
-4. Add automated deterministic test episodes and policy evaluation against a frozen baseline.
+1. Generate a larger geographic world with coastlines, rivers, mountains and selectable provinces.
+2. Add the full resource economy, construction, production chains, taxation and trade.
+3. Add treaties, diplomacy, court politics, espionage and AI-led negotiations.
+4. Add courtship, marriage, children, education, inheritance and succession.
+5. Expand independent characters, quests, dynasties and long-term historical simulation.
 
 
 ## Unit-level battlefield AI (latest)
@@ -99,7 +100,9 @@ Family progression, marriage, children, construction/economy expansion, full dip
 
 ## Run and test
 
-Open `index.html` in a modern browser. Saves and tactical weights use browser localStorage. No build step is required. The test harness in `tests/stage1-smoke.js` checks command interpretation and action validation in a mocked game environment; it is not a substitute for a full browser playthrough.
+Open `index.html` in a modern browser. Saves and learned command weights use browser localStorage; the pretrained tactical baseline is checked into `trained-policy.js`. No build step is required. The test harness in `tests/stage1-smoke.js` checks command interpretation and action validation with a mocked character/UI layer and the real campaign/neural engines; it is not a substitute for a full browser playthrough.
+
+The local command model has 1,526 parameters and is trained for 300 epochs over 45 labelled example phrases on first initialisation. The trained tactical baseline in `trained-policy.js` completed 5,000 simulated training battles and 160,000 gradient updates; it won 67% of 200 held-out simulations against fresh random-initialised baselines across four terrain types. These results apply only to the simplified game simulator.
 
 
 ## Tactical-network correction
