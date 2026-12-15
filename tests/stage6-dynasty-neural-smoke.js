@@ -4,18 +4,26 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const window={};
-const context={window,Math,JSON,Number,Array,Object,String,Set,Map};
+const context={window,Math,JSON,Number,Array,Object,String,Set,Map,console};
 vm.createContext(context);
-vm.runInContext(fs.readFileSync(path.join(root,'stage6-systems.js'),'utf8'),context);
-const realms=['Valedorn','Karth','Eldwych','Merefall','Ashen March'].map((name,i)=>({name,ruler:['Queen Maerwynn','King Odran','High Thane Bryn','Duchess Ilyra','Marshal Vey'][i],wealth:55,food:60,stability:60}));
-const state={year:412,month:0,player:{name:'Aren',age:19,gold:24,health:100,stamina:80,realm:'Valedorn'},realms,courts:Object.fromEntries(realms.map(r=>[r.name,{king:{name:r.ruler,age:35,legitimacy:70,ambition:'Secure the crown'},council:[]} ])),provinces:[{id:'p0',name:'Greyfen',owner:'Valedorn',lord:'Duke Alric Fen',population:100000},{id:'p3',name:'Redwater',owner:'Karth',lord:'Lord Soren Redwater',population:80000}],wars:[{a:'Valedorn',b:'Karth',active:true}],events:[]};
-const api=(()=>{return context.window.AshenStage6})();
+for(const file of ['campaign-system.js','simulation-systems.js','stage6-systems.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+const realms=[
+ {name:'Valedorn',ruler:'Queen Maerwynn',power:78,wealth:70,stability:65,food:72,army:6200,relation:10,goal:'Secure the river crown'},
+ {name:'Karth',ruler:'King Odran',power:86,wealth:44,stability:48,food:55,army:8100,relation:-35,goal:'Expand southward'},
+ {name:'Eldwych',ruler:'High Thane Bryn',power:61,wealth:58,stability:74,food:81,army:3900,relation:20,goal:'Defend the high passes'},
+ {name:'Merefall',ruler:'Duchess Ilyra',power:54,wealth:88,stability:60,food:66,army:2700,relation:0,goal:'Control trade roads'},
+ {name:'Ashen March',ruler:'Marshal Vey',power:70,wealth:35,stability:39,food:42,army:5400,relation:-10,goal:'Survive the winter'}
+];
+const state={year:412,month:0,tick:0,player:{name:'Aren Vale',age:19,origin:'Greyfen',role:'Wanderer',realm:'Valedorn',health:100,stamina:80,gold:24,renown:0},realms,people:[],events:[],location:'Greyfen'};
+window.CampaignWorld.init(state);
+window.SimulationSystems.init(state);
+const api=window.AshenStage6;
 api.init(state);
-assert.equal(state.provinces.length,12,'Stage 6 should add ten connected frontier provinces');
+assert.equal(state.provinces.length,30,'Stage 6 should expand the actual twenty-province campaign map to thirty provinces');
 assert.ok(state.provinces.find(p=>p.id==='p20').neighbours.includes('p0'),'frontier provinces should connect to the original map');
 assert.equal(Object.keys(state.dynasty.lines).length,5,'every realm should have a dynasty');
 assert.ok(state.dynasty.lines.Valedorn.heirs.length>=1,'monarch should have heirs');
-assert.ok(state.dynasty.nobles.length>=2,'provincial lords should be tracked');
+assert.ok(state.dynasty.nobles.length>=30,'provincial lords should be tracked');
 assert.equal(api.heirFor(state,'Valedorn').name,'Prince Edric');
 state.player.gold=200;
 const formed=api.mercenaryCommand(state,'form a mercenary company');
@@ -37,7 +45,8 @@ const training=api.train(state,600);
 assert.equal(training.episodes,600);
 assert.equal(state.neuralCouncil.updates-before,600);
 assert.equal(state.neuralCouncil.coordinator.visits-beforeVisits,600);
-assert.ok(api.domains.includes(api.route(state,'economy')));
+assert.equal(api.route(state,'economy'),'economy','the coordinator should route economy work to its economy expert');
+assert.ok(state.neuralCouncil.experts.economy.visits>0);
 const month=api.month(state);
 assert.ok(Array.isArray(month.alerts));
 state.gameMaster.interrupt={type:'succession',title:'Pause',description:'A ruler died'};
@@ -48,5 +57,4 @@ assert.equal(stepped,0);
 state.gameMaster.interrupt=null;
 const advanced2=api.advance(state,2,()=>{stepped++;state.month=(state.month+1)%4});
 assert.ok(advanced2.advanced>=1&&advanced2.advanced<=2);
-assert.ok(state.neuralCouncil.experts.economy.visits>0);
-console.log('Stage 6 smoke tests passed: five dynasties, heirs, succession and inherited claims, noble loyalty records, six expert networks, coordinator reinforcement updates and major-event time pausing.');
+console.log('Stage 6 smoke tests passed: thirty connected provinces, five dynasties, heir succession, noble loyalty records, mercenary contracts and payroll, six specialist neural networks, coordinator reinforcement updates and major-event time pausing.');
