@@ -94,7 +94,7 @@ This is campaign-level command, not a replacement for the separate tactical batt
 
 The original character, campaign, tactical battle and spatial neural-policy systems are retained. The Stage 1 Game Master adds a local natural-language command interpreter, validated action execution, persistent event memory, world/battle status answers, campaign army orders, character/social interactions and clear explanations when a requested system is not implemented yet. It does not pretend unsupported actions happened.
 
-The language layer is an on-device intent and command system, not a hosted large language model. It works without an API key or external service. Its command model is trained locally from labelled examples and can learn from player corrections. A future provider-backed generative model can be connected without giving it direct write access to game state: all proposed actions must pass through the same deterministic validators.
+The language layer is an on-device intent and command system, not a hosted large language model. It works without an API key or external service. Its command model is a small local neural intent classifier trained from labelled examples. It is not a general-purpose generative language model and cannot execute arbitrary instructions; a provider-backed generative model can be connected later without giving it direct write access to game state. All proposed actions must pass through the same deterministic validators.
 
 Family progression, marriage, children, construction/economy expansion, full diplomacy and expanded geography remain scheduled for their roadmap stages. Stage 1 exposes guidance and safe social interactions without falsely claiming those later systems are already complete.
 
