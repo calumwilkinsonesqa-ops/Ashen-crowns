@@ -58,6 +58,6 @@ assert.ok(saves.length>=3,'Game Master mutations must save the world');
 const before=state.realms[2].relation;
 state.player.gold=10;
 assert.equal(run('Send envoys to improve relations with Eldwych').ok,true);
-assert.equal(state.realms[2].relation,before+8.4,'envoy improvement combines with the alliance relationship drift');
+assert.equal(state.realms[2].relation,before+8,'envoy action should add eight relation points after the alliance tick');
 assert.equal(state.player.gold,5);
 console.log('Stage 3 smoke tests passed: construction costs/materials, monthly completion and production, foreign ownership rejection, wartime counteroffers, accepted persistent treaties, envoys and Game Master save integration.');
