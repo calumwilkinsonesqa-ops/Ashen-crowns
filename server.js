@@ -20,7 +20,7 @@ const SYSTEM=[
 'If user explicitly asks for current real-world information, research or internet access, use web_search if available and cite sources in reply text. Otherwise stay in the fictional world. Keep replies immersive, specific, and clear about what changed.'
 ].join('\n');
 async function gameMaster(req,res){
- if(!process.env.OPENAI_API_KEY)return send(res,503,{error:'Generative AI is not configured. Add OPENAI_API_KEY to .env; the offline Game Master remains available.'});
+ if(!process.env.OPENAI_API_KEY)return send(res,200,{offline:true,error:'Generative AI is not configured. Add OPENAI_API_KEY to .env; the offline Game Master remains available.'});
  let body='';for await(const chunk of req){body+=chunk;if(body.length>120000)return send(res,413,{error:'Request too large.'})}
  let data;try{data=JSON.parse(body)}catch{return send(res,400,{error:'Invalid JSON request.'})}
  const message=String(data.message||'').slice(0,4000);if(!message)return send(res,400,{error:'A message is required.'});
