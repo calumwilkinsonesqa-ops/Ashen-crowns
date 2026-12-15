@@ -31,6 +31,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
   const initial=await page.evaluate(()=>({provinces:AshenGame.getState().provinces.length,realms:AshenGame.getState().realms.length,experts:document.querySelectorAll('#networkContent .realm').length}));
   assert.equal(initial.provinces,30);
   assert.equal(initial.realms,5);
+  await page.evaluate(()=>{Math.random=()=>0.99});
   const map=await page.locator('#map').evaluate(el=>({width:el.width,height:el.height,pixels:el.toDataURL().length}));
   assert.ok(map.width>0&&map.height>0&&map.pixels>100000,'geographical map should render actual terrain and province data');
   await page.locator('nav [data-tab="gamemaster"]').click();
@@ -57,6 +58,11 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
   assert.equal(outcome.orderStatus,'executed','queued orders must execute before the month simulation');
   assert.equal(outcome.children,1,'the household should produce a child after the family order and monthly turns');
   assert.ok(outcome.heir,'the first child should enter the household succession line');
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('nav [data-tab="gamemaster"]').click();
+  const mobile=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,chat:document.querySelector('#gmMessages').getBoundingClientRect().width}));
+  assert.ok(mobile.scroll<=mobile.width,'chat-first mobile layout should not overflow horizontally');
+  assert.ok(mobile.chat>0,'chat feed should remain visible on mobile');
   await page.locator('nav [data-tab="economy"]').click();
   assert.ok(await page.locator('#trainEconomy').isVisible());
   await page.locator('nav [data-tab="dynasty"]').click();
