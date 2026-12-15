@@ -302,3 +302,17 @@ This is a small hierarchical collection of neural policies with reinforcement-st
 
 ### Stage 6 tests
 Run `node tests/stage6-dynasty-neural-smoke.js` alongside the Stage 1, 3, 4 and 5 suites. The Stage 6 tests cover frontier expansion, dynasty creation, heir succession, inherited claims, noble records, mercenary company formation/contracts, expert-network training and major-event time pausing. Automated tests do not replace a full browser playthrough or live API test.
+
+
+## Stage 7 — Living World, Family and Orders
+
+- **Chat-first monthly planning:** write "This month: build a farm in Greyfen and send envoys to Karth". The Game Master queues each instruction. On the next monthly turn, queued orders execute in sequence *before* campaign movement, economic production, kingdom AI and the calendar advance. Failed orders are recorded with their result; pending orders are saved with the campaign.
+- **Playable family life:** named adult characters can be courted, marriage proposals require trust and courtship progress, and spouses can start a family. Children are persistent, age yearly and form a household succession line. Players with a title/estate can face an inheritance dispute and name an heir.
+- **Royal succession disputes:** after a close royal succession, a rival heir may challenge the new monarch. The Dynasty panel lets the player support either claimant. The settlement changes the ruler, legitimacy and kingdom stability.
+- **Independent diplomacy and warfare:** realms assess relations, border contact, claims, grievance, food, treasury and military strength. Friendly courts can sign time-limited non-aggression pacts. A hostile realm may declare a war only when it has a border, a serious grievance, a claim, sufficient readiness and a field army; it issues an actual campaign order.
+- **More geographic map rendering:** irregular coastline, clipped Voronoi province boundaries, ownership shading, terrain symbols, rivers, roads, settlement markers and selectable province inspectors. This is a generated strategic continent map, not a GIS-accurate map.
+- **Dedicated economic neural policies:** each kingdom owns a persistent 12-input, 8-hidden, 6-action economic policy network. It chooses agriculture, industry, trade, research, relief or reserves. Monthly outcomes are measured against the previous economic state and used as reward feedback; weights, visits, rolling reward and decision history persist in the save. The laboratory can train 1,000 synthetic scenarios per kingdom and reports held-out accuracy.
+- **Generative Game Master context:** online requests now include household, dynastic disputes, queued orders, independent diplomatic decisions and economic neural-policy state. Hosted model weights are not fine-tuned.
+
+### Stage 7 automated checks
+Run `node tests/stage7-living-world-smoke.js`. It verifies that queued orders execute before the monthly tick, courtship/marriage/children, household inheritance, royal succession disputes, per-kingdom economic policy training and monthly feedback, non-aggression pacts and conditional AI war declarations. The browser smoke test additionally exercises navigation, map rendering, family/mercenary panels and chat submission. The hosted generative API still requires a separately configured API key and live request test.
