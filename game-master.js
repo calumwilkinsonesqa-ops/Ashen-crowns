@@ -72,7 +72,7 @@ function applyGeneratedOutcome(outcome,env){
 }
 async function requestGenerative(message,env){
  const s=env.state,history=(s.gameMaster?.memory||[]).slice(0,8).map(x=>({user:x.user,reply:x.reply}));
- const snapshot={year:s.year,month:s.month,location:s.location,player:s.player,realms:s.realms,people:s.people,provinces:(s.provinces||[]).map(p=>({name:p.name,owner:p.owner,terrain:p.terrain,fort:p.fort,garrison:p.garrison})),armies:(s.armies||[]).map(a=>({realm:a.realm,position:a.position,destination:a.destination,stance:a.stance,supply:a.supply,readiness:a.readiness,units:a.units})),wars:s.wars,events:(s.events||[]).slice(0,12)};
+ const snapshot={year:s.year,month:s.month,location:s.location,player:s.player,realms:s.realms,people:s.people,economy:s.economy,diplomacy:s.diplomacy,provinces:(s.provinces||[]).map(p=>({name:p.name,owner:p.owner,terrain:p.terrain,fort:p.fort,garrison:p.garrison,buildings:p.buildings,construction:p.construction})),armies:(s.armies||[]).map(a=>({realm:a.realm,position:a.position,destination:a.destination,stance:a.stance,supply:a.supply,readiness:a.readiness,units:a.units})),wars:s.wars,events:(s.events||[]).slice(0,12)};
  const response=await fetch('/api/gm',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message,world:snapshot,history})});
  const data=await response.json();if(!response.ok)throw new Error(data.error||'Generative Game Master unavailable.');
  const executed=[];for(const action of data.actions||[]){const result=executeCommand(action,env);executed.push({action,result});}
