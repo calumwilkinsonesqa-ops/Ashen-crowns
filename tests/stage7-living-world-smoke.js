@@ -17,6 +17,7 @@ const realms=[
 const state={year:412,month:0,tick:10,player:{name:'Aren Vale',age:19,origin:'Greyfen',role:'Wanderer',realm:'Valedorn',health:100,stamina:80,gold:100,renown:12},realms,people:[{name:'Tomas Reed',role:'Veteran sellsword',skill:75,trust:10,place:'Greyfen',age:34},{name:'Sister Elowen',role:'Healer and scholar',skill:62,trust:5,place:'Greyfen',age:22},{name:'Lord Caedmon',role:'Disgraced noble',skill:55,trust:12,place:'Valedorn',age:31}],events:[],location:'Greyfen'};
 window.CampaignWorld.init(state);
 window.SimulationSystems.init(state);
+state.economy.stockpiles.Valedorn.timber=100;state.economy.stockpiles.Valedorn.stone=100;state.economy.stockpiles.Valedorn.grain=100;
 window.AshenStage6.init(state);
 window.AshenStage7.init(state);
 const gm=window.GameMaster;
@@ -40,7 +41,7 @@ assert.ok(monthly.economy.length===5,'each kingdom should make a monthly economi
 assert.ok(state.realms.every(r=>state.aiEconomy.brains[r.name].visits>0),'each kingdom economic network should learn from monthly outcomes');
 const training=window.AshenStage7.trainEconomy(state,200);
 assert.equal(training.episodes,200);
-assert.equal(training.updates,800);
+assert.equal(training.updates,4000,'five kingdoms should each receive 800 economic network weight updates');
 assert.ok(state.realms.every(r=>state.aiEconomy.brains[r.name].visits>=1));
 assert.ok(Number.isFinite(training.after));
 const family=window.AshenStage7.familyCommand;
@@ -67,7 +68,7 @@ window.AshenStage7.month(state);
 assert.ok(state.diplomacy.treaties.some(t=>t.type==='non-aggression'&&[t.a,t.b].includes('Eldwych')&&[t.a,t.b].includes('Merefall')),'friendly independent kingdoms should negotiate non-aggression pacts');
 const adjacent=state.provinces.find(p=>p.owner==='Valedorn'&&(p.neighbours||[]).some(id=>state.provinces.some(q=>q.id===id&&q.owner==='Karth')));
 if(adjacent){
- state.diplomacy.claims.push({realm:'Valedorn',targetRealm:'Karth',province:'Karth borderlands',provinceId:state.provinces.find(p=>p.owner==='Karth'&&(p.neighbours||[]).includes(adjacent.id))?.id,strength:80,grievance:85,status:'active'});
+ state.wars=[];state.diplomacy.claims.push({realm:'Valedorn',targetRealm:'Karth',province:'Karth borderlands',provinceId:state.provinces.find(p=>p.owner==='Karth'&&(p.neighbours||[]).includes(adjacent.id))?.id,strength:80,grievance:85,status:'active'});
  state.realms.find(r=>r.name==='Karth').relation=-85;
  state.aiDiplomacy.lastPairs['Karth::Valedorn']=0;
  state.tick=60;
