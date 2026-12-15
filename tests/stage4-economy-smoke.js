@@ -71,4 +71,10 @@ assert.ok(famine.population<before,'the simulation, not the narrator, should cal
 assert.ok(state.events.some(x=>x.text.includes('Food shortage in Greyfen')));
 const report=window.SimulationSystems.economicReport(state,'Valedorn');
 assert.equal(report.ok,true);
+const discovery=window.GameMaster.applyGeneratedOutcome({title:'Prospectors report a find',description:'A new coal seam is found.',effects:[{type:'discovery',resource:'coal',province:'Greyfen',severity:.5}],},env);
+assert.equal(discovery.ok,true);
+assert.ok(famine.deposits.coal>=.5,'generative resource discoveries must become real deposits');
+const blight=window.GameMaster.applyGeneratedOutcome({title:'Crop blight',description:'A blight spreads through the fields.',effects:[{type:'harvest',event:'blight',province:'Greyfen',severity:.8,duration:4}]},env);
+assert.equal(blight.ok,true);
+assert.ok(state.economy.shocks.some(x=>x.type==='blight'),'generative harvest events must enter the simulation queue');
 console.log('Stage 4 smoke tests passed: distinct provincial deposits, independent neural councils, economic plans, real construction, monthly production, commodity prices, physical trade, coal/iron processing, and simulated drought mortality.');
