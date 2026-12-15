@@ -12,14 +12,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Syntax checks
-        run: |
-          node --check game.js
-          node --check game-master.js
-          node --check campaign-system.js
-          node --check simulation-systems.js
-          node --check server.js
-          node --check stage6-systems.js
+      - name: Syntax check game.js
+        run: node --check game.js
+      - name: Syntax check game-master.js
+        run: node --check game-master.js
+      - name: Syntax check campaign-system.js
+        run: node --check campaign-system.js
+      - name: Syntax check simulation-systems.js
+        run: node --check simulation-systems.js
+      - name: Syntax check server.js
+        run: node --check server.js
+      - name: Syntax check stage6-systems.js
+        run: node --check stage6-systems.js
       - name: Stage 1 command and campaign tests
         run: node tests/stage1-smoke.js
       - name: Stage 3 construction and diplomacy tests
