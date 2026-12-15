@@ -186,7 +186,7 @@ The deterministic economy engine calculates:
 Available specialist construction includes farms, granaries, markets, coal/iron/gold/silver mines, quarries, sawmills, ports, universities, smelters, workshops, textile mills, forts and castles. Construction requires the relevant local deposit where applicable, treasury and materials, and progresses monthly.
 
 ### Kingdom neural councils
-Each of the five kingdoms receives its own persistent feed-forward neural policy network (10 state inputs, 8 hidden neurons and 6 action outputs), personality, strategic goal, research levels and decision history. The network observes treasury, food, stability, prosperity, stockpiles, hostile neighbours, army strength, territorial holdings and whether it has an active development plan.
+Each of the five kingdoms receives its own persistent feed-forward neural policy network (14 state inputs, 8 hidden neurons and 6 action outputs), personality, strategic goal, research levels and decision history. The network observes treasury, food, stability, prosperity, stockpiles, hostile neighbours, army strength, territorial holdings, timber/stone and precious-metal reserves, unemployment, research progress and whether it has an active development plan.
 
 At regular campaign intervals each council chooses between:
 1. Economic construction and investment.
