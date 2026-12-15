@@ -55,5 +55,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Ashen-Crowns-Stage6
-          path: Ashen-Crowns-Stage5.zip
+          path: Ashen-Crowns-Stage6.zip
           retention-days: 14
