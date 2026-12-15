@@ -12,6 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Syntax check game.js
         run: node --check game.js
       - name: Syntax check game-master.js
@@ -26,6 +30,8 @@ jobs:
         run: node --check stage6-systems.js
       - name: Syntax check stage7-systems.js
         run: node --check stage7-systems.js
+      - name: Syntax check browser smoke test
+        run: node --check tests/browser-smoke.cjs
       - name: Stage 1 command and campaign tests
         run: node tests/stage1-smoke.js
       - name: Stage 3 construction and diplomacy tests
@@ -38,6 +44,8 @@ jobs:
         run: node tests/stage6-dynasty-neural-smoke.js
       - name: Stage 7 living world integration tests
         run: node tests/stage7-living-world-smoke.js
+      - name: Browser playtest chat-first interface
+        run: node tests/browser-smoke.cjs
       - name: Package playable game
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
