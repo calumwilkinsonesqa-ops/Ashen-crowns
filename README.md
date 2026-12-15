@@ -1,0 +1,102 @@
+# Ashen Crowns — character-led world simulation
+
+A new standalone game in `character-game/`, separate from the original Age of Kingdoms campaign.
+
+## Play
+Open `index.html` in a modern desktop or mobile browser. No build step or external service is required. Progress and learned weights are stored locally in browser localStorage.
+
+## What is implemented
+- A player character with skills, stamina, health, wealth, relationships, reputation, age, role and location.
+- Five autonomous realms with rulers, military strength, treasury, food, stability, diplomacy and strategic goals.
+- A persistent world clock; kingdom economies, recruitment, instability and diplomatic pressure evolve as time advances.
+- Character actions including training, study, work, scouting, travel, service and rest.
+- A tactical skirmish with unit strength, morale, cohesion, battlefield phases and an AI-selected command each minute.
+- A genuine neural-network tactical policy: fully connected 18-24-8 network, tanh hidden layer, Q-value output, epsilon-greedy action selection, temporal-difference targets, replay memory and gradient back-propagation. The network trains through simulated self-play episodes and persists its learned weights locally.
+
+## Neural network caveats
+This is a compact reinforcement-learning prototype, not a pretrained foundation model. Training is local and stochastic; 100 episodes demonstrate real weight updates but do not guarantee expert tactics. The current battle model is an abstract tactical skirmish rather than a full animated formation-level battlefield. The world simulation is a playable first slice, not yet hundreds of provinces or a fully persistent multiplayer server.
+
+## Next engineering milestones
+1. Add unit formations and spatial movement to battles, then train per-unit policies against varied opponents.
+2. Add character-driven dialogue, quests, families, succession and faction membership.
+3. Expand the world to a geographic province map and make diplomacy, logistics, sieges and territorial control interact.
+4. Add automated deterministic test episodes and policy evaluation against a frozen baseline.
+
+
+## Unit-level battlefield AI (latest)
+
+- Six independently simulated units per army, each with its own position, troop strength, morale, cohesion, supply, quality, formation, target and standing order.
+- Shared 22-input / 32-hidden / 9-action neural Q-network chooses tactical actions for each unit.
+- Actions include advance, hold, left/right flank, focus fire, rally, withdraw, guard flank and reform.
+- Player can select friendly units, assign persistent standing orders, click enemy units to set targets, and change formations.
+- The AI laboratory trains 2,000 simulated unit-level battles per run, uses replay and TD learning, evaluates the candidate policy against a retained opponent, and stores up to five elite policies.
+- Policy weights and training metadata persist in browser local storage. This is a compact reinforcement-learning prototype, not a large language model or a claim of expert human-level tactics. Evaluation is currently against the game's simplified simulator and should not be interpreted as proof of general battlefield competence.
+
+## Spatial battlefield simulation (latest update)
+
+- Units move across a 900 × 440 tactical field and path towards targets; movement speed and combat modifiers vary by terrain zones (open ground, hills, forest and river crossings).
+- Formations use moving army-centre anchors and unit slots. Units that drift away lose cohesion; reform orders pull them back into formation. Formation links are drawn on the battlefield.
+- Nearby friendly units provide coordination bonuses and reduce morale shock when allies take losses.
+- Morale can collapse into a rout. Routing units withdraw from the field, suffer desertion near the map edge, and are prioritised by cavalry for pursuit.
+- Flanking manoeuvres reposition units laterally and gain a combat bonus when they reach an enemy's side. Archers have a longer engagement range.
+- Reinforcement-learning rewards now include movement progress, damage, cohesion and nearby support, so the network learns manoeuvre decisions before units reach attack range.
+- The live battlefield and self-play training use the same spatial phase-resolution engine. Manual player orders and target assignments are respected by the unit simulator.
+
+Latest test run: 2,000 simulated battles, 286,242 experience transitions, 64,000 network updates, candidate evaluation of 57% against the current baseline, and one elite policy retained. This is a stochastic result from the simplified simulation, not a guarantee of general tactical skill. The evaluation opponent and reward model still need stronger held-out testing.
+
+
+## Living campaign integration (new)
+
+- Five provincial territories have persistent ownership, fortifications, prosperity and devastation.
+- Each realm fields a persistent army made from six unit categories; unit headcounts, experience and morale are retained between engagements.
+- Named generals have command ratings, personalities, traits, loyalty and experience. Their abilities influence campaign army power and battlefield unit quality/morale.
+- Army wages, food consumption, treasury, supply and readiness are updated each campaign month. Shortages cause morale loss, sickness/desertion; healthy, funded armies recruit replacements.
+- Valedorn and Karth begin in an active war. Every two campaign months the AI evaluates both armies, resolves a campaign engagement, records casualties and prisoners, grants veteran experience, and can transfer provincial ownership without player involvement.
+- A player-started battlefield uses the current campaign armies and generals; when it ends, surviving field units, casualties, prisoners, veterans, supply, readiness, general experience, war score and province ownership are written back into the campaign.
+
+The autonomous war layer currently resolves a strategic engagement using army power rather than launching a full visible tactical battle for every AI war. Provincial control is represented by ten named provinces on the existing abstract map. Siege/pathfinding, detailed recruitment queues, diplomatic peace negotiations and individual prisoner characters remain future work. The training skirmish is now a campaign engagement, not a disposable sandbox battle.
+
+
+Campaign-map note: the ten provinces are now drawn as individually labelled map markers coloured by their current owner. A player battle is opened between the active war's actual realm armies and named generals, and the winner's captured prisoners are credited to the victorious field army.
+
+
+## Campaign geography and military operations (new)
+
+- The ten provinces now form a connected adjacency network with roads and terrain (plains, hills, river, marsh, mountains and forest). Marching armies move province by province along legal routes; enemy territory cannot be used as a free transit route.
+- Each army has a home province, current position, destination, route, stance, siege target and independent general decision. Generals choose reachable enemy objectives using fortification strength, prosperity, recruitment value and distance, then advance autonomously.
+- Army markers and coloured march routes are drawn on the campaign map. The campaign panel shows each general's current objective, route, location, stance and siege progress.
+- Supply lines are checked against a connected chain of friendly provinces from the army's home base. Besiegers can receive supply from an adjacent friendly staging province; losing the home base or cutting the chain causes supply loss, readiness decline and desertion.
+- Fortified provinces have garrisons and siege progress. Armies must reach the walls and reduce the garrison before ownership transfers. Enemy field armies contest a siege and trigger a field engagement before the siege can proceed.
+- Recruitment centres replenish local garrisons and allow field armies in friendly provinces to recruit from manpower, treasury and food reserves. Roads improve supply recovery; forts and terrain influence siege operations.
+- Existing version-1 campaign saves are migrated in place to the new geography fields; existing army headcounts, province ownership, generals and war records are preserved.
+
+This is a first operational layer on a ten-province abstract geography, not yet a large realistic map. The route planner uses a small graph rather than full terrain pathfinding, sieges use a simplified progress/garrison model, and autonomous field engagements remain strategic rather than full visible tactical battles. Manual player-issued march orders, multi-army coordination, naval transport, and detailed siege engines remain future work.
+
+
+## Player-directed campaign command
+
+The World tab now supports direct command of campaign field armies. Select armies from their command cards or by clicking their map markers, then issue orders to one or several selected armies:
+
+- **March** to a friendly province using the legal province route.
+- **Attack province / Begin siege** to select an enemy province as the objective; the army advances through friendly territory and begins a siege on arrival.
+- **Defend position** to move to and hold a friendly province.
+- **Hold position** to stop the army and cancel its current route.
+- **Return to AI control** to let its general resume autonomous strategic decisions.
+- **Assign general** to change the commander, subject to realm ownership and one-army-per-general assignment.
+
+Orders are stored on the army and processed during campaign months. Enemy armies remain autonomous and can intercept player-directed forces; sieges still use campaign supply, garrison and fortification rules. Multiple selected armies can receive the same group order. The current world starts with one field army per realm, so multi-army coordination is supported by the command interface but larger same-realm formations require future army-splitting and reinforcement systems.
+
+This is campaign-level command, not a replacement for the separate tactical battlefield interface. Defensive orders currently hold a province rather than constructing fortifications or choosing a detailed battle deployment.
+
+
+## Stage 1 — Game Master foundation
+
+The original character, campaign, tactical battle and spatial neural-policy systems are retained. The Stage 1 Game Master adds a local natural-language command interpreter, validated action execution, persistent event memory, world/battle status answers, campaign army orders, character/social interactions and clear explanations when a requested system is not implemented yet. It does not pretend unsupported actions happened.
+
+The language layer is an on-device intent and command system, not a hosted large language model. It works without an API key or external service. Its command model is trained locally from labelled examples and can learn from player corrections. A future provider-backed generative model can be connected without giving it direct write access to game state: all proposed actions must pass through the same deterministic validators.
+
+Family progression, marriage, children, construction/economy expansion, full diplomacy and expanded geography remain scheduled for their roadmap stages. Stage 1 exposes guidance and safe social interactions without falsely claiming those later systems are already complete.
+
+## Run and test
+
+Open `index.html` in a modern browser. Saves and tactical weights use browser localStorage. No build step is required. The test harness in `tests/stage1-smoke.js` checks command interpretation and action validation in a mocked game environment; it is not a substitute for a full browser playthrough.
