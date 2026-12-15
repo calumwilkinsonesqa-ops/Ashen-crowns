@@ -18,8 +18,8 @@ This is a compact reinforcement-learning prototype, not a pretrained foundation 
 
 ## Next engineering milestones
 1. Generate a larger geographic world with coastlines, rivers, mountains and selectable provinces.
-2. Expand construction, resource production, taxation, trade and labour.
-3. Expand treaties, diplomacy, court politics, espionage and AI-led negotiations.
+2. Expand provincial geography, realistic resource deposits, supply chains and trade networks.
+3. Expand treaty enforcement, joint wars, court politics and more sophisticated kingdom learning.
 4. Add courtship, marriage, children, education, inheritance and succession.
 5. Expand independent characters, quests, dynasties and long-term historical simulation.
 
@@ -96,7 +96,7 @@ The original character, campaign, tactical battle and spatial neural-policy syst
 
 The offline language layer remains an on-device intent model, now including a diplomacy intent. Stage 2 adds an optional server-backed generative Game Master using the OpenAI Responses API. The generative model interprets broad instructions, plans supported actions, creates emergent chronicle events and can use web search for explicit real-world research. The local model remains as an automatic fallback.
 
-Family progression, marriage, children, construction/economy expansion, full diplomacy and expanded geography remain scheduled for their roadmap stages. Stage 1 exposes guidance and safe social interactions without falsely claiming those later systems are already complete.
+Family progression, marriage, children, succession and full diplomatic enforcement remain future stages. Provincial construction, the first resource economy and independent kingdom neural councils are now implemented.
 
 ## Run and test
 
@@ -149,8 +149,72 @@ The Game Master now calls the same persistent construction and diplomacy rules u
 - Accepted alliances are stored as persistent treaties with mutual-defence and preferential-trade terms. Active alliances gradually improve relations and provide a small monthly prosperity benefit to both realms. Rejections and counteroffers are recorded in diplomatic history and the chronicle.
 - Envoys consume player gold and improve the target realm's relation score.
 
-The first economy layer uses a compact realm stockpile and a simple prosperity/production model. It is not yet a complete labour market, supply-chain, taxation or trade simulation. Alliance treaties are stored and influence the diplomatic record, but automatic treaty enforcement, joint wars and detailed trade flows are future expansions.
+The Stage 3 economy was a compact prototype; Stage 4 expands it into a province-level resource, population, labour, commodity and trade simulation. Automatic treaty enforcement, joint military operations and detailed trade-route logistics remain future expansions.
 
 ### Stage 3 tests
 
 Run `node tests/stage3-simulation-smoke.js` and `node tests/stage1-smoke.js`. These cover project validation and completion, monthly production, diplomatic counteroffers and acceptance, treaty persistence, and natural-language Game Master integration. They are automated logic tests, not a full browser end-to-end test.
+
+
+## Stage 4 — Provincial economy and independent kingdom intelligence
+
+### Provincial resource geography
+Every province has persistent natural deposits and economic characteristics. The starting world has distinct specialisations:
+- **Greyfen:** fertile grain land, timber and a small wool resource.
+- **Kingsreach:** the strongest agricultural land and building stone.
+- **Riverwatch:** iron and coal alongside river agriculture.
+- **Redwater:** gold and silver deposits.
+- **Dunmarsh:** grain, timber and salt.
+- **Blackridge:** major coal and iron deposits — a natural heavy-industry centre.
+- **Highpass:** silver, stone and iron.
+- **Stonehame:** strong iron and stone deposits.
+- **Mereport:** fish and salt, suited to port and trade development.
+- **Ashenford:** timber, grain and smaller iron deposits.
+
+Each province also tracks population, workforce, fertility, market access, production, consumption, employment, unemployment, prosperity, buildings, construction and recent economic history. Deposits are part of the save and can be expanded by validated discovery events.
+
+### Monthly economic simulation
+The deterministic economy engine calculates:
+- Resource extraction from local deposits and completed buildings.
+- Seasonal grain production and harvest modifiers.
+- Building inputs and outputs: ironworks consume coal and iron to produce steel; workshops consume timber and iron to produce tools; textile mills process wool into textiles.
+- National stockpiles, population food consumption, commodity prices, treasury tax income and market access.
+- Labour demand, jobs, employment and unemployment based on provincial buildings.
+- Food shortages and population loss when available food is insufficient. The engine records actual deaths; the generative narrator cannot choose a casualty number.
+- Physical inter-kingdom trade when diplomatic relations or treaties permit it. Goods move between stockpiles and the importer pays the exporter.
+
+Available specialist construction includes farms, granaries, markets, coal/iron/gold/silver mines, quarries, sawmills, ports, universities, smelters, workshops, textile mills, forts and castles. Construction requires the relevant local deposit where applicable, treasury and materials, and progresses monthly.
+
+### Kingdom neural councils
+Each of the five kingdoms receives its own persistent feed-forward neural policy network (10 state inputs, 8 hidden neurons and 6 action outputs), personality, strategic goal, research levels and decision history. The network observes treasury, food, stability, prosperity, stockpiles, hostile neighbours, army strength, territorial holdings and whether it has an active development plan.
+
+At regular campaign intervals each council chooses between:
+1. Economic construction and investment.
+2. Research in agriculture, mining, industry, commerce or military affairs.
+3. Diplomatic approaches and alliance negotiations.
+4. Recruitment when the treasury can support it.
+5. War declarations when strategic and military conditions permit.
+6. Preserving reserves and internal stability.
+
+Kingdoms have different starting personalities (cautious, aggressive, defensive, mercantile and pragmatic). Each network receives a small online reward update after its chosen action. This is a compact independent policy learner, not a large-scale trained strategic model; its learning and competence are limited to the game's own simplified simulation.
+
+### Player-directed economic plans
+Tell the Game Master a strategic objective, for example:
+- "I want to make Greyfen the richest settlement in the northern kingdoms."
+- "Develop Riverwatch into an industrial capital."
+- "Show me an economic report for Valedorn."
+
+An economic plan is stored against the province's ruling kingdom and executed gradually. It prioritises food and workforce security, then builds around local deposits, processing industry, markets and research. It spends real treasury and materials and uses the normal construction queue. If the province changes hands, the plan becomes blocked rather than continuing to spend the former ruler's resources.
+
+### Generative events and simulation authority
+The generative Game Master can propose bounded drought, crop-blight or war-disruption events. It can also propose a resource discovery in an existing province. These are validated and inserted into the save; the monthly economy engine then calculates production loss, price changes, food shortages, deaths and recovery. The model must not invent the numerical consequences or directly rewrite population, resources, buildings or borders.
+
+### Interface and tests
+The Economy tab displays province deposits, population, fertility, workforce, jobs, unemployment, production, buildings, commodity prices, stockpiles, research and each kingdom's latest neural decision.
+
+Run:
+- `node tests/stage1-smoke.js`
+- `node tests/stage3-simulation-smoke.js`
+- `node tests/stage4-economy-smoke.js`
+
+Stage 4 tests cover distinct deposits, independent kingdom networks, economic plans, actual building investment, production, prices, trade, steel processing and simulated famine mortality. These are automated logic tests; a full browser playthrough and live generative API call still need separate verification.
