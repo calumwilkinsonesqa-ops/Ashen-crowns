@@ -87,7 +87,7 @@ assert.equal(state.people[0].trust, trustBeforeUnknownGift, 'unknown recipients 
 assert.equal(state.player.gold, goldBeforeUnknownGift, 'unknown recipients must not spend gold');
 assert.equal(run('build a farm in Greyfen').ok, true, 'construction should execute through the Stage 3 simulation');
 assert.equal(state.provinces.find(p => p.name === 'Greyfen').construction[0].type, 'farm');
-assert.match(run('how do I get married and have children').reply, /Stage 6/);
+assert.match(run('how do I get married and have children').reply, /Stage 7/);
 run('start a battle');
 assert.ok(battle);
 assert.match(run('battle report').reply, /Battle minute/);
