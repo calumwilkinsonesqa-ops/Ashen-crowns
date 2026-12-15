@@ -8,7 +8,7 @@ const context={window,Math,JSON,Number,Array,Object,String,Set,Map};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(path.join(root,'stage6-systems.js'),'utf8'),context);
 const realms=['Valedorn','Karth','Eldwych','Merefall','Ashen March'].map((name,i)=>({name,ruler:['Queen Maerwynn','King Odran','High Thane Bryn','Duchess Ilyra','Marshal Vey'][i],wealth:55,food:60,stability:60}));
-const state={year:412,month:0,player:{name:'Aren',age:19,gold:24,health:100,stamina:80,realm:'Valedorn'},realms,courts:Object.fromEntries(realms.map(r=>[r.name,{king:{name:r.ruler,age:35,legitimacy:70,ambition:'Secure the crown'},council:[]} ])),provinces:[{name:'Greyfen',owner:'Valedorn',lord:'Duke Alric Fen',population:100000},{name:'Redwater',owner:'Karth',lord:'Lord Soren Redwater',population:80000}],wars:[{a:'Valedorn',b:'Karth',active:true}],events:[]};
+const state={year:412,month:0,player:{name:'Aren',age:19,gold:24,health:100,stamina:80,realm:'Valedorn'},realms,courts:Object.fromEntries(realms.map(r=>[r.name,{king:{name:r.ruler,age:35,legitimacy:70,ambition:'Secure the crown'},council:[]} ])),provinces:[{id:'p0',name:'Greyfen',owner:'Valedorn',lord:'Duke Alric Fen',population:100000},{id:'p3',name:'Redwater',owner:'Karth',lord:'Lord Soren Redwater',population:80000}],wars:[{a:'Valedorn',b:'Karth',active:true}],events:[]};
 const api=(()=>{return context.window.AshenStage6})();
 api.init(state);
 assert.equal(state.provinces.length,12,'Stage 6 should add ten connected frontier provinces');
