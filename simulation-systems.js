@@ -20,7 +20,10 @@ const BUILDINGS={
  quarry:{name:'Quarry',cost:600,materials:{timber:8,stone:10},months:3,output:{stone:5},effects:{prosperity:2}},
  sawmill:{name:'Sawmill',cost:540,materials:{timber:8,stone:5},months:3,output:{timber:3.5},effects:{prosperity:3}},
  port:{name:'Port',cost:1100,materials:{timber:25,stone:12,iron:4},months:5,output:{fish:2,salt:1},effects:{prosperity:5,marketAccess:12}},
- university:{name:'University',cost:1450,materials:{timber:20,stone:24,iron:6},months:7,output:{},effects:{prosperity:2,research:1}},\n smelter:{name:'Ironworks',cost:1250,materials:{timber:20,stone:25,iron:8},months:6,inputs:{iron:1.2,coal:1.8},output:{steel:2},effects:{prosperity:5}},\n workshop:{name:'Workshop',cost:900,materials:{timber:18,stone:10,iron:6},months:4,inputs:{iron:.4,timber:1.2},output:{tools:1.2},effects:{prosperity:4}},\n textileMill:{name:'Textile Mill',cost:980,materials:{timber:16,stone:12,iron:4},months:5,inputs:{wool:2},output:{textiles:1.8},effects:{prosperity:4}},
+ university:{name:'University',cost:1450,materials:{timber:20,stone:24,iron:6},months:7,output:{},effects:{prosperity:2,research:1}},
+ smelter:{name:'Ironworks',cost:1250,materials:{timber:20,stone:25,iron:8},months:6,inputs:{iron:1.2,coal:1.8},output:{steel:2},effects:{prosperity:5}},
+ workshop:{name:'Workshop',cost:900,materials:{timber:18,stone:10,iron:6},months:4,inputs:{iron:.4,timber:1.2},output:{tools:1.2},effects:{prosperity:4}},
+ textileMill:{name:'Textile Mill',cost:980,materials:{timber:16,stone:12,iron:4},months:5,inputs:{wool:2},output:{textiles:1.8},effects:{prosperity:4}},
  fort:{name:'Fort',cost:900,materials:{timber:18,stone:24,iron:5},months:4,output:{},effects:{fort:12,prosperity:1}},
  castle:{name:'Castle',cost:2600,materials:{timber:45,stone:85,iron:24},months:8,output:{},effects:{fort:28,prosperity:4}}
 };
