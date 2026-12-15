@@ -1,0 +1,27 @@
+name: Ashen Crowns simulation tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax checks
+        run: |
+          node --check game.js
+          node --check game-master.js
+          node --check campaign-system.js
+          node --check simulation-systems.js
+          node --check server.js
+      - name: Stage 1 command and campaign tests
+        run: node tests/stage1-smoke.js
+      - name: Stage 3 construction and diplomacy tests
+        run: node tests/stage3-simulation-smoke.js
+      - name: Stage 4 economy and kingdom AI tests
+        run: node tests/stage4-economy-smoke.js
