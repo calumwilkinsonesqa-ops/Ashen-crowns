@@ -94,7 +94,7 @@ This is campaign-level command, not a replacement for the separate tactical batt
 
 The original character, campaign, tactical battle and spatial neural-policy systems are retained. The Stage 1 Game Master adds a local natural-language command interpreter, validated action execution, persistent event memory, world/battle status answers, campaign army orders, character/social interactions and clear explanations when a requested system is not implemented yet. It does not pretend unsupported actions happened.
 
-The offline language layer remains an on-device intent model. Stage 2 adds an optional server-backed generative Game Master using the OpenAI Responses API. The generative model interprets broad instructions, plans supported actions, creates emergent chronicle events and can use web search for explicit real-world research. The local model remains as an automatic fallback.
+The offline language layer remains an on-device intent model, now including a diplomacy intent. Stage 2 adds an optional server-backed generative Game Master using the OpenAI Responses API. The generative model interprets broad instructions, plans supported actions, creates emergent chronicle events and can use web search for explicit real-world research. The local model remains as an automatic fallback.
 
 Family progression, marriage, children, construction/economy expansion, full diplomacy and expanded geography remain scheduled for their roadmap stages. Stage 1 exposes guidance and safe social interactions without falsely claiming those later systems are already complete.
 
@@ -102,7 +102,7 @@ Family progression, marriage, children, construction/economy expansion, full dip
 
 Open `index.html` in a modern browser. Saves and learned command weights use browser localStorage; the pretrained tactical baseline is checked into `trained-policy.js`. No build step is required. The test harness in `tests/stage1-smoke.js` checks command interpretation and action validation with a mocked character/UI layer and the real campaign/neural engines; it is not a substitute for a full browser playthrough.
 
-The offline command model has 1,526 parameters and is trained for 300 epochs over 45 labelled example phrases on first initialisation. The trained tactical baseline in `trained-policy.js` completed 5,000 simulated training battles and 160,000 gradient updates; it won 67% of 200 held-out simulations against fresh random-initialised baselines across four terrain types. These results apply only to the simplified game simulator.
+The offline command model has 1,551 parameters and is trained for 300 epochs over 49 labelled example phrases on first initialisation. The trained tactical baseline in `trained-policy.js` completed 5,000 simulated training battles and 160,000 gradient updates; it won 67% of 200 held-out simulations against fresh random-initialised baselines across four terrain types. These results apply only to the simplified game simulator.
 
 
 ## Tactical-network correction
@@ -146,7 +146,7 @@ The Game Master now calls the same persistent construction and diplomacy rules u
 ### Diplomacy
 - The Game Master can negotiate alliances with named realms or send envoys to improve relations.
 - The negotiation evaluates actual realm relations, stability, wealth and power. An active war between the parties blocks an immediate alliance and creates a recorded counteroffer.
-- Accepted alliances are stored as persistent treaties with mutual-defence and preferential-trade terms. Rejections and counteroffers are recorded in diplomatic history and the chronicle.
+- Accepted alliances are stored as persistent treaties with mutual-defence and preferential-trade terms. Active alliances gradually improve relations and provide a small monthly prosperity benefit to both realms. Rejections and counteroffers are recorded in diplomatic history and the chronicle.
 - Envoys consume player gold and improve the target realm's relation score.
 
 The first economy layer uses a compact realm stockpile and a simple prosperity/production model. It is not yet a complete labour market, supply-chain, taxation or trade simulation. Alliance treaties are stored and influence the diplomatic record, but automatic treaty enforcement, joint wars and detailed trade flows are future expansions.
