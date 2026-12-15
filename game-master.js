@@ -18,7 +18,8 @@ const examples=[
 ['court elowen','courtship'],['ask for a courtship','courtship'],['i want to find a wife','courtship'],
 ['attack redwater','campaign'],['march to kingsreach','campaign'],['defend greyfen','campaign'],['hold my army','campaign'],
 ['start a battle','battle'],['show battle report','battle'],['run the battle','battle'],
-['build a castle','build'],['construct a farm','build'],['open a mine','build'],\n['negotiate an alliance with elwych','diplomacy'],['send envoys to karth','diplomacy'],['improve relations with merefall','diplomacy'],['make an alliance','diplomacy'],
+['build a castle','build'],['construct a farm','build'],['open a mine','build'],
+['negotiate an alliance with elwych','diplomacy'],['send envoys to karth','diplomacy'],['improve relations with merefall','diplomacy'],['make an alliance','diplomacy'],
 ['get married','family'],['have children','family'],['my family and succession','family'],
 ['help','help'],['what can i do','help'],['how do i play','help']
 ];
