@@ -17,6 +17,7 @@ vm.createContext(context);
 vm.runInContext(read('trained-policy.js'), context);
 vm.runInContext(read('neural-ai.js'), context);
 vm.runInContext(read('campaign-system.js'), context);
+vm.runInContext(read('simulation-systems.js'), context);
 vm.runInContext(read('game-master.js'), context);
 
 const learner = new window.NeuralTactics.TacticalLearner();
@@ -46,6 +47,7 @@ const state = {
   events: []
 };
 window.CampaignWorld.init(state);
+window.SimulationSystems.init(state);
 let battle = null;
 let advanced = 0;
 const game = {
@@ -83,7 +85,8 @@ const goldBeforeUnknownGift = state.player.gold;
 assert.match(run('give my wife a gift').reply, /Name the person/);
 assert.equal(state.people[0].trust, trustBeforeUnknownGift, 'unknown recipients must not silently default to the first NPC');
 assert.equal(state.player.gold, goldBeforeUnknownGift, 'unknown recipients must not spend gold');
-assert.match(run('build a castle').reply, /Stage 3/);
+assert.equal(run('build a castle in Greyfen').ok, true, 'construction should execute through the Stage 3 simulation');
+assert.equal(state.provinces.find(p => p.name === 'Greyfen').construction[0].type, 'castle');
 assert.match(run('how do I get married and have children').reply, /Stage 6/);
 run('start a battle');
 assert.ok(battle);
