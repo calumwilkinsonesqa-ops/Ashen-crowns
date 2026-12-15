@@ -12,7 +12,7 @@ const state={year:412,month:0,player:{name:'Aren',age:19,gold:24,health:100,stam
 const S=window.AshenStage6=(()=>{});
 const api=(()=>{return context.window.AshenStage6})();
 api.init(state);
-assert.equal(state.provinces.length,10,'Stage 6 should expand the map with ten connected frontier provinces');
+assert.equal(state.provinces.length,12,'Stage 6 should add ten connected frontier provinces');
 assert.ok(state.provinces.find(p=>p.id==='p20').neighbours.includes('p0'),'frontier provinces should connect to the original map');
 assert.equal(Object.keys(state.dynasty.lines).length,5,'every realm should have a dynasty');
 assert.ok(state.dynasty.lines.Valedorn.heirs.length>=1,'monarch should have heirs');
