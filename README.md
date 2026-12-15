@@ -63,7 +63,7 @@ Campaign-map note: the twenty provinces are now drawn as individually labelled m
 
 ## Campaign geography and military operations (new)
 
-- The ten provinces now form a connected adjacency network with roads and terrain (plains, hills, river, marsh, mountains and forest). Marching armies move province by province along legal routes; enemy territory cannot be used as a free transit route.
+- The twenty provinces now form a connected adjacency network with roads and terrain (plains, hills, river, marsh, mountains and forest). Marching armies move province by province along legal routes; enemy territory cannot be used as a free transit route.
 - Each army has a home province, current position, destination, route, stance, siege target and independent general decision. Generals choose reachable enemy objectives using fortification strength, prosperity, recruitment value and distance, then advance autonomously.
 - Army markers and coloured march routes are drawn on the campaign map. The campaign panel shows each general's current objective, route, location, stance and siege progress.
 - Supply lines are checked against a connected chain of friendly provinces from the army's home base. Besiegers can receive supply from an adjacent friendly staging province; losing the home base or cutting the chain causes supply loss, readiness decline and desertion.
