@@ -102,7 +102,7 @@ Family progression, marriage, children, succession and full diplomatic enforceme
 
 Open `index.html` in a modern browser. Saves and learned command weights use browser localStorage; the pretrained tactical baseline is checked into `trained-policy.js`. No build step is required. The test harness in `tests/stage1-smoke.js` checks command interpretation and action validation with a mocked character/UI layer and the real campaign/neural engines; it is not a substitute for a full browser playthrough.
 
-The offline command model has 1,551 parameters and is trained for 300 epochs over 49 labelled example phrases on first initialisation. The trained tactical baseline in `trained-policy.js` completed 5,000 simulated training battles and 160,000 gradient updates; it won 67% of 200 held-out simulations against fresh random-initialised baselines across four terrain types. These results apply only to the simplified game simulator.
+The offline command model has 1,576 parameters and is trained for 300 epochs over 63 labelled example phrases on first initialisation. The trained tactical baseline in `trained-policy.js` completed 5,000 simulated training battles and 160,000 gradient updates; it won 67% of 200 held-out simulations against fresh random-initialised baselines across four terrain types. These results apply only to the simplified game simulator.
 
 
 ## Tactical-network correction
