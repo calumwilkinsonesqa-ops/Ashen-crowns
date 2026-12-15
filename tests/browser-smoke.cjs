@@ -9,6 +9,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
  const server=http.createServer((req,res)=>{
   if(req.method==='POST'&&req.url==='/api/gm'){res.writeHead(503,{'content-type':'application/json'}).end(JSON.stringify({error:'Offline browser smoke test'}));return}
   const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  if(pathname==='/favicon.ico'){res.writeHead(204).end();return}
   const file=path.resolve(root,'.'+pathname);
   if(!file.startsWith(root)){res.writeHead(403).end();return}
   fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end('Not found');return}res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream'}).end(data)});
