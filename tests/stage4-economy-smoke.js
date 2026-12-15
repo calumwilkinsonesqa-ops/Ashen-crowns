@@ -9,7 +9,7 @@ const localStore=Object.create(null);
 const localStorage={getItem:k=>localStore[k]??null,setItem:(k,v)=>{localStore[k]=String(v)}};
 const context={window,localStorage,console,Math,JSON,Number,Array,Object,String,Set,Map};
 vm.createContext(context);
-for(const file of ['simulation-systems.js','game-master.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+for(const file of ['campaign-system.js','simulation-systems.js','game-master.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
 const realms=[
 {name:'Valedorn',ruler:'Queen Maerwynn',power:78,wealth:70,stability:65,food:72,army:6200,relation:10,goal:'Secure the river crown'},
 {name:'Karth',ruler:'King Odran',power:86,wealth:44,stability:48,food:55,army:8100,relation:-35,goal:'Expand southward'},
@@ -77,4 +77,10 @@ assert.ok(famine.deposits.coal>=.5,'generative resource discoveries must become 
 const blight=window.GameMaster.applyGeneratedOutcome({title:'Crop blight',description:'A blight spreads through the fields.',effects:[{type:'harvest',event:'blight',province:'Greyfen',severity:.8,duration:4}]},env);
 assert.equal(blight.ok,true);
 assert.ok(state.economy.shocks.some(x=>x.type==='blight'),'generative harvest events must enter the simulation queue');
+const strategicWorld={year:412,month:0,tick:1,player:{realm:'Valedorn'},realms:JSON.parse(JSON.stringify(realms))};
+window.CampaignWorld.init(strategicWorld);
+window.SimulationSystems.init(strategicWorld);
+window.CampaignWorld.month(strategicWorld);
+assert.equal(strategicWorld.armies.find(a=>a.realm==='Valedorn').destination,'p3','Valedorn should target resource-rich Redwater');
+assert.equal(strategicWorld.armies.find(a=>a.realm==='Karth').destination,'p2','Karth should target coal-and-iron-rich Riverwatch');
 console.log('Stage 4 smoke tests passed: distinct provincial deposits, independent neural councils, economic plans, real construction, monthly production, commodity prices, physical trade, coal/iron processing, and simulated drought mortality.');
