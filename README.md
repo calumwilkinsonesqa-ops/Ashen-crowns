@@ -105,3 +105,6 @@ Open `index.html` in a modern browser. Saves and tactical weights use browser lo
 ## Tactical-network correction
 
 A gradient-indexing defect in the original back-propagation code could propagate undefined gradients into part of the hidden layer. The update now uses the selected output neuron's full hidden-weight row, validates every saved weight for shape and finite values, and uses versioned local storage. The repository includes a finite trained baseline in `trained-policy.js`, loaded before the learner initialises. Older invalid local weights are ignored.
+
+
+Stage 1 smoke test command: `node tests/stage1-smoke.js`.
