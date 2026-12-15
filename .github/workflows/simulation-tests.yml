@@ -1,4 +1,4 @@
-name: Ashen Crowns simulation tests
+name: Ashen Crowns simulation tests and build
 on:
   push:
     branches: [main]
@@ -25,3 +25,28 @@ jobs:
         run: node tests/stage3-simulation-smoke.js
       - name: Stage 4 economy and kingdom AI tests
         run: node tests/stage4-economy-smoke.js
+      - name: Stage 5 politics, geography and training tests
+        run: node tests/stage5-politics-geography-smoke.js
+      - name: Package playable game
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          files = []
+          for pattern in ('*.html', '*.css', '*.js'):
+              files.extend(Path('.').glob(pattern))
+          files.extend(Path(x) for x in ('README.md', '.env.example', 'package.json', '.gitignore') if Path(x).exists())
+          files.extend(Path('tests').glob('*.js'))
+          with ZipFile('Ashen-Crowns-Stage5.zip', 'w', ZIP_DEFLATED) as archive:
+              for file in sorted(set(files)):
+                  archive.write(file, file.as_posix())
+          print('Packaged', len(set(files)), 'project files')
+          PY
+      - name: Upload playable build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ashen-Crowns-Stage5
+          path: Ashen-Crowns-Stage5.zip
+          retention-days: 14
