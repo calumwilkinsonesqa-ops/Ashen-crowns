@@ -76,5 +76,11 @@ if(adjacent){
  window.AshenStage7.month(state);
  assert.ok(state.wars.some(x=>x.active&&[x.a,x.b].includes('Valedorn')&&[x.a,x.b].includes('Karth')),'AI should be capable of declaring a conditional border war');
 }
+const rejectedTimeOrder=window.AshenStage7.queueOrder(state,'simulate one month');
+assert.equal(rejectedTimeOrder.ok,false,'monthly time advancement must not recursively queue itself');
+const royalSuccession=window.AshenStage6.succession(state,'Merefall','integration test');
+assert.equal(royalSuccession.ok,true);
+window.AshenStage7.month(state);
+assert.ok(state.dynasty.lines.Merefall.heirs.filter(h=>h.alive!==false).length>=2,'a new generation of heirs should be generated after succession');
 assert.ok(state.aiDiplomacy.decisions.length>0);
 console.log('Stage 7 integration tests passed: queued player orders execute before monthly simulation; family courtship, marriage, children and household succession; royal succession disputes; five independent economic neural policies with training and live reward updates; independent diplomacy and conditional AI warfare.');
