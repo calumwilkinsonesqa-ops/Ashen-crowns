@@ -55,7 +55,7 @@ else if(/\b(child|children|son|daughter|heir|succession|family)\b/.test(low)){sa
 else if(cls.intent==='status'){say(stateSummary(s),'status')}
 else if(cls.intent==='help'){say('I can currently execute character actions, time advancement, conversations, gifts, travel, basic campaign army orders and tactical battles. Ask for a status report or use “help” for examples.','help')}
 else{say('I can interpret the request, but I do not have a validated game action for it yet. I have not changed the world. Try a character action, a campaign order, a battle instruction or ask me how a future system will work. As later stages add construction, diplomacy and family mechanics, this command interface will gain those actions.','unsupported');ok=false}
-s.gameMaster=s.gameMaster||{memory:[],corrections:[],lastIntent:null};s.gameMaster.lastIntent=cls.intent;remember(s,text,reply);g.save?.();return {ok,reply,intent:cls.intent,confidence:cls.confidence,action}
+s.gameMaster=s.gameMaster||{memory:[],corrections:[],lastIntent:null};s.gameMaster.lastIntent=cls.intent;remember(s,text,reply);g.save?.();g.render?.();return {ok,reply,intent:cls.intent,confidence:cls.confidence,action}
 }
 function trainCommandModel(){if(model.epochs<300)model=train(model,300-model.epochs);try{localStorage.setItem(KEY,JSON.stringify(model))}catch{}return {epochs:model.epochs,examples:model.trainedExamples,parameters:INPUTS*HIDDEN+HIDDEN+HIDDEN*OUT+OUT}}
 function applyGeneratedOutcome(outcome,env){
