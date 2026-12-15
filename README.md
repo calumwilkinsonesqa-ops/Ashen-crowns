@@ -14,7 +14,7 @@ Open `index.html` in a modern desktop or mobile browser. No build step or extern
 - A genuine neural-network tactical policy: fully connected 22-32-9 network, tanh hidden layer, Q-value output, epsilon-greedy action selection, temporal-difference targets, replay memory and gradient back-propagation. The network trains through simulated self-play episodes and persists its learned weights locally.
 
 ## Neural network caveats
-This is a compact reinforcement-learning prototype, not a pretrained foundation model. Training is local and stochastic; 100 episodes demonstrate real weight updates but do not guarantee expert tactics. The current battle model is an abstract tactical skirmish rather than a full animated formation-level battlefield. The world simulation is a playable first slice, not yet hundreds of provinces or a fully persistent multiplayer server.
+This is a compact reinforcement-learning prototype, not a pretrained foundation model. The checked-in baseline has been trained and evaluated within the simplified simulator, but that does not guarantee expert tactics or strong play against humans. The current battle model is an abstract tactical skirmish rather than a full animated formation-level battlefield. The world simulation is a playable first slice, not yet hundreds of provinces or a fully persistent multiplayer server.
 
 ## Next engineering milestones
 1. Generate a larger geographic world with coastlines, rivers, mountains and selectable provinces.
@@ -48,7 +48,7 @@ Latest corrected training run: 5,000 simulated battles against varied fresh base
 
 ## Living campaign integration (new)
 
-- Five provincial territories have persistent ownership, fortifications, prosperity and devastation.
+- Ten provincial territories have persistent ownership, fortifications, prosperity and devastation.
 - Each realm fields a persistent army made from six unit categories; unit headcounts, experience and morale are retained between engagements.
 - Named generals have command ratings, personalities, traits, loyalty and experience. Their abilities influence campaign army power and battlefield unit quality/morale.
 - Army wages, food consumption, treasury, supply and readiness are updated each campaign month. Shortages cause morale loss, sickness/desertion; healthy, funded armies recruit replacements.
