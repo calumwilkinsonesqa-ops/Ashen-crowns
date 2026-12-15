@@ -1,7 +1,7 @@
 /* Ashen Crowns Stage 1: local neural intent model + validated Game Master actions.
    This is a small trainable command classifier and state-aware response layer, not an LLM. */
 (()=>{'use strict';
-const LABELS=['status','advance','train','rest','travel','service','talk','gift','courtship','campaign','battle','build','family','help'];
+const LABELS=['status','advance','train','rest','travel','service','talk','gift','courtship','campaign','battle','build','diplomacy','family','help'];
 const INPUTS=48,HIDDEN=24,OUT=LABELS.length,KEY='ashen-gm-neural-v1';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%INPUTS};
@@ -18,7 +18,7 @@ const examples=[
 ['court elowen','courtship'],['ask for a courtship','courtship'],['i want to find a wife','courtship'],
 ['attack redwater','campaign'],['march to kingsreach','campaign'],['defend greyfen','campaign'],['hold my army','campaign'],
 ['start a battle','battle'],['show battle report','battle'],['run the battle','battle'],
-['build a castle','build'],['construct a farm','build'],['open a mine','build'],
+['build a castle','build'],['construct a farm','build'],['open a mine','build'],\n['negotiate an alliance with elwych','diplomacy'],['send envoys to karth','diplomacy'],['improve relations with merefall','diplomacy'],['make an alliance','diplomacy'],
 ['get married','family'],['have children','family'],['my family and succession','family'],
 ['help','help'],['what can i do','help'],['how do i play','help']
 ];
@@ -34,7 +34,7 @@ function remember(s,user,reply){s.gameMaster=s.gameMaster||{memory:[],correction
 function executeCommand(input,env){const s=env.state,g=env.game,c=env.campaign,text=String(input||'').trim();if(!text)return {ok:false,reply:'Write an instruction and I will interpret it.'};const compound=text.split(/\s+(?:then|and then|after that)\s+|\s+and\s+(?=(?:seek|petition|attack|invade|build|travel|talk|speak|give|rest|train|study|defend|hold|start|advance)\b)/i).map(x=>x.trim()).filter(Boolean);if(compound.length>1){const results=compound.map(part=>executeCommand(part,env));return {ok:results.every(x=>x.ok),reply:results.map((x,i)=>(i+1)+'. '+x.reply).join('\n\n'),intent:'compound',confidence:Math.min(...results.map(x=>x.confidence)),action:'sequence'}}const low=text.toLowerCase(),cls=classify(text);let reply='',ok=true,action='advice';
 const personMatch=()=>{const people=s.people||[];return people.find(p=>low.includes(p.name.toLowerCase())||p.name.toLowerCase().split(/\s+/).some(t=>t.length>3&&low.includes(t)))||null};
 const say=(message,a='advice')=>{reply=message;action=a};
-if(/\b(help|commands|what can i do|how do i play)\b/.test(low)){say('You can ask me about your character, the world, time, training, travel, royal service, conversations, gifts, courtship guidance, battles and campaign army orders. I only execute actions that the current game systems support. Try “show my status”, “travel to Valedorn”, “talk to Elowen”, “attack Redwater”, or “start a battle”.','help')}
+if(/\b(help|commands|what can i do|how do i play)\b/.test(low)){say('You can describe character actions, construction, diplomacy, campaign orders and battles in ordinary language. I can build farms, markets, mines, sawmills, forts and castles in eligible provinces, negotiate alliances, send envoys, manage armies and advance time. Try “build a farm in Greyfen”, “negotiate an alliance with Eldwych”, “show my status” or “attack Redwater”.','help')}
 else if(/\b(status|stats|how much gold|how am i doing|what is happening|world report)\b/.test(low)){say(stateSummary(s)+' I can also inspect the campaign map, armies and battle state.','status')}
 else if(/\b(battle report|battle status|how is the battle|who is winning|battlefield report)\b/.test(low)){const b=g.getBattle?.();if(!b)say('No tactical battle is currently open. Say “start a battle” to begin the active campaign war.','battle');else{const count=a=>a.reduce((n,u)=>n+Math.max(0,u.count),0);say('Battle minute '+b.phase+' of 24. '+b.attacker+': '+count(b.a)+' troops remaining; '+b.defender+': '+count(b.e)+' troops remaining. Terrain: '+b.terrain+'. '+(b.done?'The battle has concluded.':'The battle is still underway.'),'battle')}}
 else if(/\b(start|begin|launch|fight|command)\b.*\b(battle|engagement|fight)\b|\bstart a battle\b/.test(low)){if(g.getBattle?.()&&!g.getBattle().done)say('A battle is already underway. Ask for a battle report or tell me to run the battle.','battle');else{g.startBattle?.();say('Battle opened using the current campaign armies, generals and trained tactical policy. The battlefield tab now contains the live engagement.','battle')}}
