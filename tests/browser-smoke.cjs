@@ -7,6 +7,7 @@ const root=path.join(__dirname,'..');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'};
 (async()=>{
  const server=http.createServer((req,res)=>{
+  if(req.method==='POST'&&req.url==='/api/gm'){res.writeHead(503,{'content-type':'application/json'}).end(JSON.stringify({error:'Offline browser smoke test'}));return}
   const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   const file=path.resolve(root,'.'+pathname);
   if(!file.startsWith(root)){res.writeHead(403).end();return}
@@ -27,24 +28,41 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
    await page.locator('nav [data-tab="'+tab+'"]').click();
    assert.match(await page.locator('#'+tab).getAttribute('class'),/active/,tab+' tab should become active');
   }
-  const map=await page.locator('#map').evaluate(el=>({width:el.width,height:el.height}));
-  assert.ok(map.width>0&&map.height>0,'geographical map canvas should have dimensions');
-  const before=await page.locator('#gmMessages .gm-message').count();
-  await page.locator('#gmInput').fill('show my status');
-  await page.locator('#commandForm button[type=submit]').click();
-  await page.waitForFunction(n=>document.querySelectorAll('#gmMessages .gm-message').length>n,before);
-  assert.ok(await page.locator('#gmMessages .gm-message').count()>before,'chat should append a Game Master response');
+  const initial=await page.evaluate(()=>({provinces:AshenGame.getState().provinces.length,realms:AshenGame.getState().realms.length,experts:document.querySelectorAll('#networkContent .realm').length}));
+  assert.equal(initial.provinces,30);
+  assert.equal(initial.realms,5);
+  const map=await page.locator('#map').evaluate(el=>({width:el.width,height:el.height,pixels:el.toDataURL().length}));
+  assert.ok(map.width>0&&map.height>0&&map.pixels>100000,'geographical map should render actual terrain and province data');
+  await page.locator('nav [data-tab="gamemaster"]').click();
+  async function send(message){
+   await page.locator('#gmInput').fill(message);
+   await page.locator('#commandForm button[type=submit]').click();
+   await page.waitForFunction(()=>document.querySelector('#gmStatus').innerText.includes('Processed'),null,{timeout:10000});
+   assert.ok((await page.locator('#gmMessages').innerText()).includes(message),'chat should retain the player instruction');
+  }
+  for(let i=0;i<5;i++)await send('Court Sister Elowen');
+  await send('Marry Sister Elowen');
+  let family=await page.evaluate(()=>AshenGame.getState().family);
+  assert.equal(family.spouse.name,'Sister Elowen','chat should execute marriage after sufficient courtship');
+  await send('Try for a child');
   await page.locator('#gmInput').fill('This month: improve relations with Karth');
   await page.locator('#commandForm button[type=submit]').click();
   await page.waitForFunction(()=>document.querySelector('#monthOrders')?.innerText.includes('1'));
-  const queued=JSON.parse(await page.evaluate(()=>localStorage.getItem('ashen-character-save')));
-  assert.equal(queued.orders.pending.length,1,'chat should persist queued monthly orders');
+  let saved=JSON.parse(await page.evaluate(()=>localStorage.getItem('ashen-character-save')));
+  assert.equal(saved.orders.pending.length,1,'queued monthly orders should persist to the local save');
+  for(let i=0;i<3;i++)await send('Simulate one month');
+  const outcome=await page.evaluate(()=>{const s=AshenGame.getState();return {tick:s.tick,pending:s.orders.pending.length,orderStatus:s.orders.history[0]?.status,children:s.family.children.length,heir:s.family.inheritance.heir}});
+  assert.ok(outcome.tick>=3,'calendar should advance after queued orders execute');
+  assert.equal(outcome.pending,0);
+  assert.equal(outcome.orderStatus,'executed','queued orders must execute before the month simulation');
+  assert.equal(outcome.children,1,'the household should produce a child after the family order and monthly turns');
+  assert.ok(outcome.heir,'the first child should enter the household succession line');
   await page.locator('nav [data-tab="economy"]').click();
   assert.ok(await page.locator('#trainEconomy').isVisible());
   await page.locator('nav [data-tab="dynasty"]').click();
-  assert.ok(await page.locator('#dynastyContent').count());
+  assert.ok(await page.locator('#playerHousehold').count());
   assert.deepEqual(errors,[],'browser console and page should be free of errors');
-  console.log('Browser playtest passed: 8-tab navigation, map canvas, local Game Master chat response, queued monthly order persistence, economy controls, dynasty panel; no browser console errors.');
+  console.log('Browser playtest passed: 8-tab navigation, 30-province map rendering, chat-driven courtship/marriage/childbirth, queued orders processed before the monthly simulation, local-save persistence, economy controls, household display and zero browser errors.');
  }finally{
   await browser.close();
   await new Promise(resolve=>server.close(resolve));
